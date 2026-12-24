@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NARACHA TRANSPORT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+:root{--navy:#042c53;--blue:#185fa5;--ink:#14202b;--mute:#55636f;--line:#d9e0e6;--bg:#eef2f5;--gold:#ffb81c}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 'IBM Plex Sans Thai',sans-serif}
+header{background:var(--navy);color:#fff;padding:18px 16px;text-align:center}
+header b{display:block;font-size:21px;font-weight:700;letter-spacing:1px}header span{font-size:14px;color:#b5d4f4}
+main{max-width:520px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-inset-bottom))}
+h2{font-size:18px;font-weight:700;margin:20px 0 8px}h2:first-child{margin-top:4px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.big{font-size:32px;font-weight:700;line-height:1.25}.mid{font-size:22px;font-weight:700}
+.mute{color:var(--mute);font-size:14px}.strong{font-weight:700}
+.bar{height:8px;border-radius:4px;background:#e3e9ee;margin:8px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}.two .card{margin:0}
+button{font-family:inherit;font-size:16px;font-weight:700;line-height:1.4;min-height:48px;border-radius:12px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);padding:10px 14px;width:100%}
+button.main{background:var(--navy);color:#fff}button.red{border-color:#a32d2d;color:#a32d2d}button.small{width:auto;min-height:44px;padding:6px 14px;font-size:14px}
+button:disabled{opacity:.45}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,select{width:100%;min-width:0;height:48px;padding:0 12px;font-family:inherit;font-size:16px;font-weight:500;border:1px solid #b9c4cd;border-radius:10px;background:#fff;color:var(--ink);-webkit-appearance:none;appearance:none}
+form button,.gap{margin-top:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tag{font-size:13px;font-weight:700;padding:2px 10px;border-radius:8px;white-space:nowrap;background:#e8ecef;color:#44525e}
+.tag.ok{background:#e3f1d8;color:#27500a}.tag.wait{background:#fbecd2;color:#633806}.tag.no{background:#fbe5e5;color:#791f1f}
+.warn{color:#8f2626;font-weight:700;font-size:14px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+nav button{border:0;background:none;color:var(--mute);font-size:13px;padding:6px 2px;min-height:52px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button[aria-current=page]{color:var(--blue)}nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#msg{padding:10px 14px;border-radius:10px;background:#e6f1fb;color:#0c447c;font-weight:600;margin-bottom:10px}#msg.err{background:#fbe5e5;color:#791f1f}
+#shade{position:fixed;inset:0;background:rgba(4,20,40,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+#box{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:380px}#boxText{white-space:pre-line;margin:8px 0 14px}#box .two{margin:0}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:14px}
+.cal div{padding:4px 0;min-height:44px;border-radius:8px;line-height:1.3}.cal .h{min-height:0;color:var(--mute);font-size:13px}
+.cal .off{color:#a32d2d}.cal .has{background:#e6f1fb;color:#0c447c;font-weight:700}.cal .full{background:#fbecd2;color:#633806;font-weight:700}.cal .now{outline:2px solid var(--navy)}
+.cal small{display:block;font-size:12px}
+h1{font-size:22px;font-weight:700;line-height:1.4;margin:2px 0 12px}
+.hero{background:var(--navy);border-color:var(--navy);color:#fff;border-radius:16px;padding:16px}.hero .mute{color:#dbe9f6}.hero .big{font-size:38px}.hero .bar{height:10px;border-radius:5px;background:#2b5680}.hero .bar i{background:var(--gold)}.hero .warn{color:var(--gold);margin-top:4px}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 12px}.pick button{padding:4px;min-height:52px;border-color:#8b99a5}.pick button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.note{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 10px;padding:10px 14px;border-radius:12px;background:#e6eef6;color:var(--navy);font-weight:700;margin:12px 0}.note.bad{background:#fbe0e0;color:#791f1f}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:#d5dee6;margin-bottom:12px}.seg button{border:0;background:none;min-height:46px}.seg button[aria-pressed=true]{background:#fff}
+.done{text-align:center;padding:28px 20px}.done svg{width:68px;height:68px;padding:15px;border-radius:50%;background:#dff0d3;fill:none;stroke:#234a08;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=page]{color:var(--navy);box-shadow:inset 0 3px var(--gold);border-radius:0}
+</style>
+</head>
+<body>
+<header><b>NARACHA TRANSPORT</b><span id="who">ระบบพนักงาน</span></header>
+<main><div id="msg" role="status">กำลังโหลด...</div><div id="view"></div></main>
+<nav id="nav" hidden></nav>
+<div id="shade" hidden><div id="box" role="dialog" aria-modal="true" aria-labelledby="boxTitle">
+  <div id="boxTitle" class="mid"></div><div id="boxText"></div>
+  <div class="two"><button id="boxNo">กลับไปแก้</button><button id="boxYes" class="main">ยืนยัน</button></div>
+</div></div>
+<script>
+// ===== ค่าเชื่อมต่อ LINE และชีท =====
+const LIFF_ID = '2013403221-fiUpwmNF';
+const API_URL = 'https://script.google.com/macros/s/AKfycbygft6Yv0QcJDyNoUq7JWm9-4rVDD6-7A5h8HB3bm6hi8MaRdR7WoAY9XVK1EBImRh12Q/exec';
+
+const $ = id => document.getElementById(id);
+let st = null, tab = '', busy = false, month = 0, sent = null, logTab = 'adv';
+const ICON = {
+  home: 'M3 11l9-8 9 8M5 10v10h14V10', cash: 'M3 6h18v12H3zM12 9a3 3 0 100 6 3 3 0 000-6', cal: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',
+  list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', check: 'M4 12l5 5L20 6', doc: 'M6 3h8l4 4v14H6zM14 3v4h4'
+};
+const TABS = { home: ['หน้าหลัก', 'home'], adv: ['เบิกเงิน', 'cash'], leave: ['ลางาน', 'cal'], log: ['ประวัติ', 'list'] };
+const ADMIN = { todo: ['รออนุมัติ', 'check'], cal: ['ปฏิทินลา', 'cal'], docs: ['เอกสาร', 'doc'] };
+
+function el(tag, cls, ...kids) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  kids.forEach(k => k != null && k !== false && n.append(k));
+  return n;
+}
+function btn(text, cls, fn) { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; }
+const baht = n => Number(n).toLocaleString('th-TH') + ' บาท';
+const day = s => { if (!s) return '-'; const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' }); };
+const span = x => day(x.from) + (x.to !== x.from ? ' - ' + day(x.to) : '') + (x.part !== 'เต็มวัน' ? ' ' + x.part : '');
+function say(t, err) { $('msg').textContent = t || ''; $('msg').hidden = !t; $('msg').className = err ? 'err' : ''; if (t) scrollTo(0, 0); }
+function tag(s) { return el('span', 'tag ' + ({ 'อนุมัติ': 'ok', 'รอดำเนินการ': 'wait', 'ไม่อนุมัติ': 'no' }[s] || ''), s === 'รอดำเนินการ' ? 'รออนุมัติ' : s); }
+
+function ask(title, text, yes) {
+  return new Promise(done => {
+    $('boxTitle').textContent = title; $('boxText').textContent = text; $('boxYes').textContent = yes || 'ยืนยัน';
+    $('shade').hidden = false; $('boxNo').focus();
+    const end = v => { $('shade').hidden = true; done(v); };
+    $('boxYes').onclick = () => end(true); $('boxNo').onclick = () => end(false);
+  });
+}
+async function api(data) {
+  data.idToken = liff.getIDToken();
+  const r = await (await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) })).json();
+  if (r.error === 'SESSION') {
+    let tried = false;
+    try { tried = sessionStorage.getItem('relogin') === '1'; sessionStorage.setItem('relogin', '1'); } catch (e) { tried = true; }
+    if (!tried) { liff.logout(); location.reload(); return new Promise(() => {}); }
+    throw new Error('หมดเวลาเข้าใช้ กรุณาปิดหน้านี้แล้วเปิดใหม่จากเมนู LINE');
+  }
+  if (r.error) throw new Error(r.error);
+  try { sessionStorage.removeItem('relogin'); } catch (e) {}
+  return r;
+}
+async function run(data, okText) {
+  if (busy) return null;
+  busy = true; document.querySelectorAll('main button').forEach(b => b.disabled = true); say('กำลังดำเนินการ...');
+  try {
+    const r = await api(data);
+    if (r.preview) { say(''); return r; }
+    st = r; busy = false; draw(); say(okText || ''); return r;
+  } catch (e) {
+    say(e instanceof TypeError ? 'เชื่อมต่อไม่ได้ กรุณาเปิดดูประวัติก่อนส่งซ้ำ' : e.message, true); return null;
+  } finally { busy = false; document.querySelectorAll('main button').forEach(b => b.disabled = b.dataset.off === '1'); }
+}
+function go(t) { tab = t; sent = null; say(''); draw(); scrollTo(0, 0); }
+function draw() {
+  const v = $('view'); v.textContent = '';
+  if (st.needRegister) { $('nav').hidden = true; v.append(register()); return; }
+  $('who').textContent = st.name + (st.admin ? ' · ผู้ดูแล' : '');
+  const tabs = st.admin ? ADMIN : TABS;
+  if (!tabs[tab]) tab = Object.keys(tabs)[0];
+  const nav = $('nav'); nav.hidden = false; nav.textContent = '';
+  Object.keys(tabs).forEach(k => {
+    const b = btn('', '', () => go(k)), s = icon(tabs[k][1]);
+    b.append(s, tabs[k][0] + (k === 'todo' && st.pending.length ? ' (' + st.pending.length + ')' : ''));
+    if (k === tab) b.setAttribute('aria-current', 'page');
+    nav.append(b);
+  });
+  v.append(...({ home, adv, leave, log, todo, cal, docs }[tab])().filter(Boolean));
+}
+function icon(k) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', ICON[k]); s.append(p); return s;
+}
+// ปุ่มเลือก 1 อย่างจากหลายอย่าง
+function picker(list, get, set) {
+  const box = el('div', 'pick');
+  box.show = () => { [...box.children].forEach((b, i) => b.setAttribute('aria-pressed', String(list[i][0] === get()))); };
+  list.forEach(([v, t]) => box.append(btn(t, '', () => { set(v); box.show(); })));
+  box.show(); return box;
+}
+function done() {
+  return [el('div', 'card done', icon('check'), el('div', 'mid', sent.title), el('div', 'strong', sent.line), el('div', 'mute', 'รออนุมัติ ผลจะแจ้งทาง LINE นี้')),
+    btn('ดูประวัติ', 'main', () => { logTab = sent.kind; go('log'); })];
+}
+function field(name, text, input) { const l = el('label', '', text); l.htmlFor = input.id = 'f_' + name; return [l, input]; }
+function input(type, props) { return Object.assign(el('input'), { type }, props); }
+
+function register() {
+  const code = input('text', { inputMode: 'numeric', autocomplete: 'off', maxLength: 20 });
+  return el('div', 'card', el('div', 'mid', 'ลงทะเบียนครั้งแรก'), el('div', 'mute', 'ใส่รหัสที่ได้รับจากบริษัท ทำครั้งเดียว'),
+    ...field('code', 'รหัสลงทะเบียน', code), Object.assign(btn('ลงทะเบียน', 'main gap', () => run({ action: 'register', code: code.value }, 'ลงทะเบียนสำเร็จ'))));
+}
+function money() {
+  const a = st.adv;
+  if (a.limit === null) return el('div', 'card hero', el('div', 'mute', 'เดือนนี้เบิกแล้ว'), el('div', 'big', baht(a.used)), el('div', 'mute', 'ไม่จำกัดวงเงิน'),
+    a.weekUsed && el('div', 'warn', 'สัปดาห์นี้ขอแล้ว ขอใหม่ได้ ' + day(a.nextWeek)));
+  const fill = el('i'); fill.style.width = Math.min(100, a.used / a.limit * 100) + '%';
+  return el('div', 'card hero', el('div', 'mute', 'เดือนนี้เบิกได้อีก'), el('div', 'big', baht(a.left)), el('div', 'bar', fill),
+    el('div', 'mute', 'ใช้ไป ' + baht(a.used) + ' จาก ' + baht(a.limit)),
+    a.weekUsed && el('div', 'warn', 'สัปดาห์นี้ขอแล้ว ขอใหม่ได้ ' + day(a.nextWeek)));
+}
+function quota(k, title) {
+  const q = st.quota[k];
+  return el('div', 'card', el('div', 'mute', title), el('div', 'mid', q.ready ? q.left + ' วัน' : 'ยังไม่มีสิทธิ'), el('div', 'mute', q.ready ? 'จาก ' + q.quota + ' วัน' : 'ครบ 1 ปีจึงใช้ได้'));
+}
+function item(x) {
+  const isAdv = x.kind === 'adv';
+  return el('div', 'card',
+    el('div', 'row', el('span', 'strong', isAdv ? baht(x.amount) : x.type + ' ' + x.days + ' วัน'), tag(x.status)),
+    el('div', 'mute', isAdv ? day(x.date) + (x.type !== 'ส่วนตัว' ? ' · ' + x.type : '') + (x.note ? ' · ' + x.note : '') : span(x) + (x.reason ? ' · ' + x.reason : '')),
+    x.deduct > 0 && el('div', 'warn', 'หักค่าจ้าง ' + x.deduct + ' วัน'),
+    x.cert === 'รอส่ง' && el('div', 'warn', 'ต้องส่งใบรับรองแพทย์'),
+    x.can && btn('ยกเลิกคำขอ', 'red small gap', async () => {
+      if (await ask('ยกเลิกคำขอนี้?', isAdv ? 'เบิก ' + baht(x.amount) : x.type + ' ' + span(x), 'ยกเลิกคำขอ')) run({ action: 'cancel', kind: x.kind, id: x.id }, 'ยกเลิกแล้ว');
+    }));
+}
+function docItem(d) {
+  const t = d.left < 0 ? 'หมดอายุแล้ว' : d.left === 0 ? 'หมดวันนี้' : 'เหลือ ' + d.left + ' วัน';
+  return el('div', 'card', el('div', 'row', el('span', 'strong', d.type), el('span', 'tag ' + (d.left <= 7 ? 'no' : d.left <= 30 ? 'wait' : 'ok'), t)),
+    el('div', 'mute', [d.ref, st.admin && d.owner, 'หมดอายุ ' + day(d.date)].filter(Boolean).join(' · ')));
+}
+function home() {
+  const recent = st.advances.concat(st.leaves).filter(x => x.status === 'รอดำเนินการ' && x.can);
+  return [el('h1', '', 'ข้อมูลของฉัน'), money(), el('div', 'two', quota('ลากิจ', 'ลากิจเหลือ'), quota('พักร้อน', 'พักร้อนเหลือ')),
+    el('div', 'two', btn('ขอเบิกเงิน', 'main', () => go('adv')), btn('ขอลางาน', '', () => go('leave'))),
+    st.docs.length && el('h2', '', 'เอกสารใกล้หมดอายุ'), ...st.docs.map(docItem),
+    st.news.length && el('h2', '', 'ประกาศ'), ...st.news.map(n => { const b = el('div', '', n.body); b.style.whiteSpace = 'pre-line'; return el('div', 'card', el('div', 'strong', n.title), b, el('div', 'mute', day(n.date))); }),
+    recent.length && el('h2', '', 'รออนุมัติ'), ...recent.map(item)];
+}
+function adv() {
+  if (sent) return done();
+  const amount = input('text', { inputMode: 'decimal', autocomplete: 'off', maxLength: 10 }), note = input('text', { maxLength: 200 });
+  const free = st.adv.limit === null, off = st.adv.weekUsed || (!free && st.adv.left <= 0), info = el('div', 'note');
+  const value = () => Number(amount.value.replace(/,/g, ''));
+  const pick = picker([1000, 2000, 3000].map(n => [n, n.toLocaleString('th-TH')]), value, n => { amount.value = n.toLocaleString('th-TH'); upd(); });
+  const upd = () => {
+    const n = value(), over = !free && n > st.adv.left;
+    info.hidden = free || !(n > 0); info.className = over ? 'note bad' : 'note'; pick.show();
+    info.replaceChildren(el('span', '', over ? 'เกินวงเงิน' : 'หลังเบิกจะเหลือ'), el('span', '', over ? 'เบิกได้ไม่เกิน ' + baht(st.adv.left) : baht(st.adv.left - n)));
+  };
+  amount.oninput = upd; upd();
+  const b = btn('ส่งคำขอเบิก', 'main', async () => {
+    const n = value();
+    if (!(n > 0)) return say('กรุณาใส่จำนวนเงิน', true);
+    if (!free && n > st.adv.left) return say('เกินวงเงิน เบิกได้อีก ' + baht(st.adv.left), true);
+    if (!await ask('ขอเบิก ' + baht(n) + '?', 'เบิกได้สัปดาห์ละ 1 ครั้ง' + (free ? '' : '\nหลังเบิกจะเหลือ ' + baht(st.adv.left - n)), 'ส่งคำขอ')) return;
+    if (await run({ action: 'advance', amount: n, note: note.value })) { sent = { kind: 'adv', title: 'ส่งคำขอแล้ว', line: 'เบิก ' + baht(n) }; draw(); }
+  });
+  if (off) return [el('h1', '', 'ขอเบิกเงิน'), money(), btn('ดูประวัติ', '', () => { logTab = 'adv'; go('log'); })];
+  return [el('h1', '', 'ขอเบิกเงิน'), money(), el('div', 'card', el('div', 'strong', 'เลือกจำนวนเงิน'), pick, ...field('amount', 'หรือพิมพ์เอง (บาท)', amount), info, ...field('note', 'หมายเหตุ (ถ้ามี)', note)),
+    b, el('div', 'mute gap', 'เบิกได้สัปดาห์ละ 1 ครั้ง นับจันทร์ถึงอาทิตย์')];
+}
+function leave() {
+  if (sent) return done();
+  const type = { value: Object.keys(st.quota).find(k => k === 'ลากิจ') || Object.keys(st.quota)[0] }, part = { value: 'เต็มวัน' }, from = input('date', { min: st.today, value: '' }), to = input('date', { min: st.today, value: '' }), reason = input('text', { maxLength: 200 });
+  const hint = el('div', 'note'), toWrap = el('div', '', ...field('to', 'ถึงวันที่', to)), partWrap = el('div');
+  const types = picker(Object.keys(st.quota).map(k => [k, k]), () => type.value, v => { type.value = v; upd(); });
+  const parts = picker(['เต็มวัน', 'ครึ่งเช้า', 'ครึ่งบ่าย'].map(k => [k, k]), () => part.value, v => { part.value = v; upd(); });
+  partWrap.append(el('div', 'strong', 'ช่วงเวลา'), parts);
+  const upd = () => {
+    const q = st.quota[type.value];
+    partWrap.hidden = !q.half; if (!q.half) { part.value = 'เต็มวัน'; parts.show(); }
+    toWrap.hidden = part.value !== 'เต็มวัน'; to.min = from.value || st.today;
+    if (to.value && to.value < from.value) to.value = from.value;
+    hint.textContent = {
+      'ลาป่วย': 'ลาวันเดียวกันได้ เกิน 3 วันต้องส่งใบรับรองแพทย์', 'ฝึกอบรม': 'พิจารณาเป็นกรณี แจ้งล่วงหน้า 3 วัน',
+      'ลาบวช': 'ไม่เกิน 15 วัน ครั้งเดียวตลอดอายุงาน ไม่จ่ายค่าจ้าง แจ้งล่วงหน้า 30 วัน'
+    }[type.value] || (q.ready ? 'เหลือ ' + q.left + ' จาก ' + q.quota + ' วัน แจ้งล่วงหน้า ' + q.notice + ' วัน ส่วนที่เกินสิทธิหักค่าจ้าง' : 'ใช้ได้เมื่อทำงานครบ 1 ปี');
+  };
+  from.onchange = upd; upd();
+  const b = btn('ตรวจสอบและส่ง', 'main gap', async () => {
+    if (!from.value) return say('กรุณาเลือกวันที่ลา', true);
+    const q = { type: type.value, part: part.value, from: from.value, to: to.value || from.value, reason: reason.value };
+    const r = await run(Object.assign({ action: 'leavePreview' }, q));
+    if (!r) return;
+    const p = r.preview;
+    if (await ask(p.type + ' ' + p.days + ' วัน', span(p) + (p.deduct ? '\n\nจะถูกหักค่าจ้าง ' + p.deduct + ' วัน' : '') + (p.cert ? '\n\nต้องส่งใบรับรองแพทย์ให้ผู้ดูแล' : ''), 'ส่งคำขอ'))
+      if (await run(Object.assign({ action: 'leave', deduct: p.deduct }, q))) { sent = { kind: 'leave', title: 'ส่งคำขอลาแล้ว', line: p.type + ' ' + p.days + ' วัน · ' + span(p) }; draw(); }
+  });
+  return [el('h1', '', 'ขอลางาน'), el('div', 'card', el('div', 'strong', 'ประเภทการลา'), types, hint, partWrap, ...field('from', 'วันที่ลา', from), toWrap, ...field('reason', 'เหตุผล', reason), b)];
+}
+function log() {
+  const isAdv = logTab === 'adv', list = isAdv ? st.advances : st.leaves;
+  const seg = el('div', 'seg', ...[['adv', 'เบิกเงิน'], ['leave', 'ลางาน']].map(([k, t]) => { const b = btn(t, '', () => { logTab = k; draw(); }); b.setAttribute('aria-pressed', String(k === logTab)); return b; }));
+  return [el('h1', '', 'ประวัติของฉัน'), seg, !isAdv && st.deductYear > 0 && el('div', 'warn gap', 'ปีนี้หักค่าจ้างรวม ' + st.deductYear + ' วัน'),
+    ...(list.length ? list.map(item) : [el('div', 'mute', 'ยังไม่มีรายการ')])];
+}
+// ===== หน้าผู้ดูแล =====
+function todo() {
+  if (!st.pending.length) return [el('h2', '', 'รออนุมัติ'), el('div', 'card', 'ไม่มีคำขอค้าง')];
+  return [el('h2', '', 'รออนุมัติ'), ...st.pending.map(x => {
+    const isAdv = x.kind === 'adv', head = isAdv ? 'เบิก ' + baht(x.amount) : x.type + ' ' + x.days + ' วัน';
+    const act = (s, c) => btn(s, c, async () => { if (await ask(s + '?', x.name + '\n' + head, s)) run({ action: 'decide', kind: x.kind, id: x.id, status: s }, s + 'แล้ว'); });
+    const same = isAdv ? [] : [...new Set(st.calendar.filter(c => c.name !== x.name && c.dates.some(d => d >= x.from && d <= x.to)).map(c => c.name))];
+    return el('div', 'card', el('div', 'strong', x.name), el('div', 'mid', head),
+      el('div', 'mute', isAdv ? day(x.date) + (x.note ? ' · ' + x.note : '') : span(x) + (x.reason ? ' · ' + x.reason : '')),
+      isAdv && el('div', 'mute', 'เดือนนี้รวมรายการนี้ ' + baht(x.sum.used) + (x.sum.limit === null ? ' (ไม่จำกัดวงเงิน)' : ' จาก ' + baht(x.sum.limit))),
+      x.deduct > 0 && el('div', 'warn', 'เกินสิทธิ หักค่าจ้าง ' + x.deduct + ' วัน'),
+      x.cert === 'รอส่ง' && el('div', 'warn', 'รอใบรับรองแพทย์'),
+      same.length > 0 && el('div', 'warn', 'ช่วงเดียวกันมีคนลา: ' + same.join(', ')),
+      el('div', 'two gap', act('ไม่อนุมัติ', 'red'), act('อนุมัติ', 'main')));
+  })];
+}
+function cal() {
+  const [ty, tm] = st.today.split('-').map(Number), first = new Date(ty, tm - 1 + month, 1), y = first.getFullYear(), m = first.getMonth();
+  const key = d => y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+  const grid = el('div', 'cal', ...['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'].map(t => el('div', 'h', t))), list = [];
+  for (let i = 0; i < first.getDay(); i++) grid.append(el('div'));
+  for (let d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) {
+    const k = key(d), who = st.calendar.filter(c => c.dates.includes(k)), hol = st.holidays[k];
+    const limit = new Set(who.filter(c => c.type !== 'ลาป่วย' && !c.free).map(c => c.name)).size;
+    grid.append(el('div', (who.length ? (limit >= st.maxOff && !(st.noCap || []).includes(m + 1) ? 'full' : 'has') : hol || new Date(y, m, d).getDay() === 0 ? 'off' : '') + (k === st.today ? ' now' : ''),
+      String(d), who.length > 0 && el('small', '', who.length + ' คน')));
+    if (hol) list.push(el('div', 'card', el('div', 'strong', day(k)), el('div', 'off', hol)));
+    if (who.length) list.push(el('div', 'card', el('div', 'strong', day(k)), ...who.map(c => el('div', 'row', el('span', '', c.name + ' · ' + c.type + (c.part !== 'เต็มวัน' ? ' ' + c.part : '')), tag(c.status)))));
+  }
+  const step = (t, n, label) => { const b = btn(t, 'small', () => { month += n; draw(); }); b.setAttribute('aria-label', label); if ((n < 0 && month <= -1) || (n > 0 && month >= 11)) { b.disabled = true; b.dataset.off = '1'; } return b; };
+  return [el('div', 'card', el('div', 'row', step('‹', -1, 'เดือนก่อน'), el('span', 'mid', first.toLocaleDateString('th-TH', { month: 'long', year: 'numeric' })), step('›', 1, 'เดือนถัดไป')), el('div', 'gap', grid)),
+    ...(list.length ? list : [el('div', 'mute', 'เดือนนี้ไม่มีคนลา')])];
+}
+function docs() { return [el('h2', '', 'เอกสารทั้งหมด'), ...(st.docs.length ? st.docs.map(docItem) : [el('div', 'card', 'ยังไม่มีข้อมูล เพิ่มได้ในแท็บ เอกสาร ของชีท')])]; }
+
+(async () => {
+  try {
+    await liff.init({ liffId: LIFF_ID });
+    if (!liff.isLoggedIn()) return liff.login({ redirectUri: location.href });
+    tab = new URLSearchParams(location.search).get('tab') || ''; // ปุ่มในเมนู LINE เปิดตรงหน้า เช่น ?tab=leave
+    st = await api({ action: 'state' }); say(''); draw();
+  } catch (e) { say('เปิดระบบไม่สำเร็จ: ' + e.message, true); }
+})();
+</script>
+</body>
+</html>
