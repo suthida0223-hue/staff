@@ -479,8 +479,10 @@ function fuel() {
   if (sent) return sentBox('บันทึกแล้ว', sent.line, '', 'บันทึกอีกครั้ง', () => go('fuel'));
   if (!work.cars.length) return [el('h1', '', 'เติมน้ำมัน'), el('div', 'card', 'ยังไม่ได้ผูกทะเบียนรถกับชื่อนี้ กรุณาแจ้งออฟฟิศ')];
   const f = tank = tank || kept('nrc_fuel') || { who: st.name, key: newKey(), plate: work.cars[0].plate, kind: 'รถ', pump: '', lit: '', amt: '', odo: '', broken: !!work.cars[0].broken, ph: [], note: '', date: '' };
-  if (!work.cars.some(c => c.plate === f.plate)) f.plate = work.cars[0].plate;
-  const save = () => keep('nrc_fuel', f), car = work.cars.find(c => c.plate === f.plate), meter = f.kind === 'รถ' && !f.broken;
+  const spare = work.spare || [], cars = f.other ? spare : work.cars;
+  if (!cars.some(c => c.plate === f.plate)) f.plate = f.other ? '' : work.cars[0].plate;
+  const save = () => keep('nrc_fuel', f), car = cars.find(c => c.plate === f.plate) || { plate: '', odo: 0, date: '' }, meter = f.kind === 'รถ' && !f.broken;
+  const swap = on => { f.other = on; f.plate = on ? '' : work.cars[0].plate; f.broken = !on && !!work.cars[0].broken; f.odo = ''; save(); redraw(); };
   const set = k => v => { f[k] = v; save(); redraw(); }, text = (k, o) => { const i = input('text', Object.assign({ autocomplete: 'off', maxLength: 12, value: f[k] }, o)); i.oninput = () => { f[k] = i.value; save(); upd(); }; return i; };
   const day_ = f.date && f.date >= work.fuelFrom && f.date <= st.today ? f.date : st.today, late = day_ !== st.today && !!car.date && day_ < car.date;
   const when = input('date', { min: work.fuelFrom, max: st.today, value: day_ }); when.onchange = () => { f.date = when.value === st.today ? '' : when.value; save(); redraw(); };
@@ -491,17 +493,18 @@ function fuel() {
     price.replaceChildren(el('span', '', badP ? 'ราคาผิดปกติ ตรวจลิตรกับยอดเงิน' : 'ราคาต่อลิตร'), el('span', '', m2(p) + ' บาท'));
     run_.hidden = !meter || late || !(num(f.odo) > 0) || !car.odo; run_.className = badK ? 'note bad' : 'note';
     run_.replaceChildren(el('span', '', badK ? 'เลขไมล์น้อยกว่าครั้งก่อน' : 'วิ่งไป'), el('span', '', badK ? m2(car.odo) : m2(km) + ' กม.' + (l > 0 ? ' · ' + m2(km / l) + ' กม./ลิตร' : '')));
-    const miss = !f.pump || !(l > 0) || !(a > 0) || (meter && !(num(f.odo) > 0)) || !f.ph.length, bad = miss || badP || badK;
-    send.textContent = miss ? 'ใส่ข้อมูลและใบเสร็จให้ครบ' : bad ? 'แก้ตัวเลขสีแดงก่อน' : 'บันทึก'; send.disabled = bad; send.dataset.off = bad ? '1' : '';
+    const miss = !f.plate || !f.pump || !(l > 0) || !(a > 0) || (meter && !(num(f.odo) > 0)) || !f.ph.length, bad = miss || badP || badK;
+    send.textContent = !f.plate ? 'เลือกทะเบียนรถก่อน' : miss ? 'ใส่ข้อมูลและใบเสร็จให้ครบ' : bad ? 'แก้ตัวเลขสีแดงก่อน' : 'บันทึก'; send.disabled = bad; send.dataset.off = bad ? '1' : '';
   };
   async function submit() {
     if (upping) return say('รอส่งรูปให้เสร็จก่อน', true);
-    if (!await ask('บันทึกเติมน้ำมัน?', 'เติมวันที่ ' + day(day_) + '\n' + f.plate + '\n' + m2(num(f.lit)) + ' ลิตร ' + m2(num(f.amt)) + ' บาท' + (meter ? '\nไมล์ ' + m2(num(f.odo)) : ''), 'บันทึก')) return;
-    const r = await run({ action: 'fuel', key: f.key, date: day_, plate: f.plate, kind: f.kind, pump: f.pump, lit: num(f.lit), amt: num(f.amt), odo: num(f.odo), broken: f.broken, photos: f.ph, note: f.note });
+    if (!await ask('บันทึกเติมน้ำมัน?', 'เติมวันที่ ' + day(day_) + '\n' + f.plate + (f.other ? ' (ไม่ใช่รถประจำ)' : '') + '\n' + m2(num(f.lit)) + ' ลิตร ' + m2(num(f.amt)) + ' บาท' + (meter ? '\nไมล์ ' + m2(num(f.odo)) : ''), 'บันทึก')) return;
+    const r = await run({ action: 'fuel', key: f.key, date: day_, plate: f.plate, other: !!f.other, kind: f.kind, pump: f.pump, lit: num(f.lit), amt: num(f.amt), odo: num(f.odo), broken: f.broken, photos: f.ph, note: f.note });
     if (r) { tank = null; keep('nrc_fuel'); sent = { kind: 'fuel', line: m2(r.sent.lit) + ' ลิตร · ' + m2(r.sent.amt) + ' บาท' }; draw(); }
   }
-  const out = [el('h1', '', 'เติมน้ำมัน'), el('div', 'card hero', el('div', 'mute', 'ทะเบียนรถ'), el('div', 'big', f.plate), el('div', 'mute', car.odo ? 'ไมล์ครั้งก่อน ' + m2(car.odo) : 'ยังไม่มีเลขไมล์ครั้งก่อน')),
-    el('div', 'card', ...field('fdate', 'วันที่เติม (ดูจากใบเสร็จ)', when), day_ !== st.today && el('div', 'note', 'บันทึกย้อนหลังของวันที่ ' + day(day_)), work.cars.length > 1 && el('div', 'strong', 'เลือกรถ'), work.cars.length > 1 && picker(work.cars.map(c => [c.plate, c.plate]), () => f.plate, set('plate')),
+  const out = [el('h1', '', 'เติมน้ำมัน'), el('div', 'card hero', el('div', 'mute', f.other ? 'รถคันอื่น (ไม่ใช่รถประจำ)' : 'ทะเบียนรถ'), el('div', 'big', f.plate || 'เลือกทะเบียน'), f.plate && el('div', 'mute', car.odo ? 'ไมล์ครั้งก่อน ' + m2(car.odo) : 'ยังไม่มีเลขไมล์ครั้งก่อน')),
+    el('div', 'card', ...field('fdate', 'วันที่เติม (ดูจากใบเสร็จ)', when), day_ !== st.today && el('div', 'note', 'บันทึกย้อนหลังของวันที่ ' + day(day_)), f.other && el('div', 'strong', 'วันนี้ใช้รถคันไหน'), f.other && picker(spare.map(c => [c.plate, c.plate.split(' ')[0]]), () => f.plate, v => { f.plate = v; f.broken = !!spare.find(c => c.plate === v).broken; f.odo = ''; save(); redraw(); }), !f.other && work.cars.length > 1 && el('div', 'strong', 'เลือกรถ'), !f.other && work.cars.length > 1 && picker(work.cars.map(c => [c.plate, c.plate]), () => f.plate, set('plate')),
+      spare.length > 0 && btn(f.other ? 'กลับไปใช้รถประจำ' : 'ใช้รถคันอื่น', 'small gap', () => swap(!f.other)),
       el('div', 'strong gap', 'เติมให้'), picker([['รถ', 'รถ'], ['เครื่องปั่นไฟ', 'เครื่องปั่นไฟ']], () => f.kind, set('kind')),
       el('div', 'strong', 'ปั๊ม'), picker(work.pumps.map(p => [p, p]), () => f.pump, set('pump')),
       el('div', 'two', el('div', '', ...field('lit', 'จำนวนลิตร', text('lit', { inputMode: 'decimal' }))), el('div', '', ...field('amt', 'ยอดเงิน (บาท)', text('amt', { inputMode: 'decimal' })))), price,
