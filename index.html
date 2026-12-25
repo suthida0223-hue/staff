@@ -257,7 +257,7 @@ function leave() {
     const r = await run(Object.assign({ action: 'leavePreview' }, q));
     if (!r) return;
     const p = r.preview;
-    if (await ask(p.type + ' ' + p.days + ' วัน', span(p) + (p.deduct ? '\n\nจะถูกหักค่าจ้าง ' + p.deduct + ' วัน' : '') + (p.cert ? '\n\nต้องส่งใบรับรองแพทย์ให้ผู้ดูแล' : ''), 'ส่งคำขอ'))
+    if (await ask(p.type + ' ' + p.days + ' วัน', span(p) + (p.note ? '\n' + p.note : '') + (p.deduct ? '\n\nจะถูกหักค่าจ้าง ' + p.deduct + ' วัน' : '') + (p.cert ? '\n\nต้องส่งใบรับรองแพทย์ให้ผู้ดูแล' : ''), 'ส่งคำขอ'))
       if (await run(Object.assign({ action: 'leave', deduct: p.deduct }, q))) { sent = { kind: 'leave', title: 'ส่งคำขอลาแล้ว', line: p.type + ' ' + p.days + ' วัน · ' + span(p) }; draw(); }
   });
   return [el('h1', '', 'ขอลางาน'), el('div', 'card', el('div', 'strong', 'ประเภทการลา'), types, hint, partWrap, ...field('from', 'วันที่ลา', from), toWrap, ...field('reason', 'เหตุผล', reason), b)];
