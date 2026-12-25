@@ -53,6 +53,11 @@ nav button[aria-current=page]{color:var(--navy);box-shadow:inset 0 3px var(--gol
 .pics{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.act{display:flex;align-items:center;justify-content:center;gap:8px}
 .tap{border:0;background:none;padding:0;min-height:44px;text-align:left}.lines{margin:6px 0}.lines .row{padding:3px 0}
 #photo{position:fixed;inset:0;background:rgba(4,20,40,.94);overflow:auto;padding:12px;z-index:5}#photo img{display:block;width:100%;max-width:900px;margin:0 auto}#photo button{position:sticky;top:0;margin-bottom:12px}
+.rig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 66px repeat(2,minmax(0,1fr));gap:6px 5px;margin:10px 0;align-items:center}
+.rig .rh{grid-column:span 2;text-align:center;font-weight:700}.rig .rm{text-align:center;font-size:13px;font-weight:700;color:var(--mute)}.rig .rt{grid-column:1/-1;border-top:2px dashed #8b99a5;padding:2px 0 6px;margin-top:4px}
+.rig .ax{text-align:center;font-size:13px;line-height:1.3;color:var(--mute);border-top:3px solid #b9c4cd;border-bottom:3px solid #b9c4cd;padding:4px 0}
+.wh{min-height:54px;padding:2px;border:0;border-radius:9px;background:#33424e;color:#fff;line-height:1.25}.wh b,.wh small{display:block}.wh small{font-size:13px;font-weight:600}.wh.one{grid-column:span 2}.wh[aria-pressed=true]{background:var(--gold);color:var(--navy)}
+.end{text-align:right}.cal .park{background:#8f2626;color:#fff;border-radius:5px;margin:2px 2px 0;font-weight:700}.gap:has(+div>.cam){margin-bottom:14px}.act+.card{margin-top:10px}select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23042c53' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:20px;padding-right:36px}.two .act{padding:10px 6px}
 </style>
 </head>
 <body>
@@ -73,7 +78,7 @@ const $ = id => document.getElementById(id);
 let st = null, tab = '', busy = false, month = 0, sent = null, logTab = 'adv';
 const ICON = {
   home: 'M3 11l9-8 9 8M5 10v10h14V10', cash: 'M3 6h18v12H3zM12 9a3 3 0 100 6 3 3 0 000-6', cal: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',
-  list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', check: 'M4 12l5 5L20 6', doc: 'M6 3h8l4 4v14H6zM14 3v4h4', bill: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', fuel: 'M5 21V4h9v17M4 21h11M7 8h5M14 12h3v6a1.5 1.5 0 003 0V9l-3-3', cam: 'M3 8h4l2-3h6l2 3h4v12H3zM12 10.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7'
+  list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', check: 'M4 12l5 5L20 6', doc: 'M6 3h8l4 4v14H6zM14 3v4h4', bill: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', fuel: 'M5 21V4h9v17M4 21h11M7 8h5M14 12h3v6a1.5 1.5 0 003 0V9l-3-3', truck: 'M2 6h12v11H2zM14 10h4l4 4v3h-8M7 17a2 2 0 100 4 2 2 0 000-4M18 17a2 2 0 100 4 2 2 0 000-4', wheel: 'M12 3a9 9 0 100 18 9 9 0 000-18M12 9a3 3 0 100 6 3 3 0 000-6M12 3v6M12 15v6M3 12h6M15 12h6', oil: 'M12 3s6 7 6 11.5a6 6 0 01-12 0C6 10 12 3 12 3z', tool: 'M14.5 6.5a4 4 0 015-3l-2.5 2.5 1 2 2 1L22 6.500a4 4 0 01-5.500 4.500L8 19.500a2.100 2.100 0 01-3-3l8.500-8.500z', cam: 'M3 8h4l2-3h6l2 3h4v12H3zM12 10.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7'
 };
 const TABS = { home: ['หน้าหลัก', 'home'], adv: ['เบิกเงิน', 'cash'], leave: ['ลางาน', 'cal'], log: ['ประวัติ', 'list'] };
 const ADMIN = { todo: ['รออนุมัติ', 'check'], cal: ['ปฏิทินลา', 'cal'], docs: ['เอกสาร', 'doc'] };
@@ -128,24 +133,25 @@ function draw() {
   const v = $('view'); v.textContent = '';
   if (st.needRegister) { $('nav').hidden = true; v.append(register()); return; }
   $('who').textContent = st.name + (st.admin ? ' · ผู้ดูแล' : st.approver ? ' · ผู้อนุมัติลา' : '');
-  const tabs = menu(), hidden = st.admin ? (st.adv ? ['adv', 'leave', 'log'] : []) : st.work && !st.partner ? ['clear', 'fuel'] : [];
+  const tabs = menu(), hidden = st.admin ? (st.adv ? ['adv', 'leave', 'log'] : []).concat(st.work ? ['docs'] : []) : st.work && !st.partner ? ['clear', 'fuel', 'care'] : [];
+  if (tab === 'cars' && !st.admin) tab = 'care'; if (tab === 'care' && st.admin) tab = 'cars';
   if (!tabs[tab] && !hidden.includes(tab)) tab = Object.keys(tabs)[0];
   bar();
   if (st.partner && !st.work) { v.append(el('div', 'card', 'ยังไม่เปิดใช้ระบบเคลียร์เงิน กรุณาแจ้งออฟฟิศ')); return; }
   if (!work && (WORK_TABS.includes(tab) || (tab === 'log' && WORK_LOGS.includes(logTab)))) { v.append(el('div', 'card', 'กำลังโหลด...')); loadWork(); return; }
-  v.append(...({ home, adv, leave, log, todo, cal, docs, clear, fuel, check, pay }[tab])().filter(Boolean));
+  v.append(...({ home, adv, leave, log, todo, cal, docs, clear, fuel, check, pay, care, cars }[tab])().filter(Boolean));
 }
 function menu() {
   if (st.partner) return { clear: ['เคลียร์เงิน', 'bill'], log: TABS.log };
-  if (st.admin) return st.work ? { todo: ADMIN.todo, check: ['ตรวจเงิน', 'bill'], pay: ['โอนเงิน', 'cash'], cal: ADMIN.cal, docs: ADMIN.docs } : ADMIN;
+  if (st.admin) return st.work ? { todo: ADMIN.todo, check: ['ตรวจเงิน', 'bill'], pay: ['โอนเงิน', 'cash'], cal: ['ปฏิทิน', 'cal'], cars: ['รถ', 'truck'] } : ADMIN;
   return st.approver ? Object.assign({}, TABS, { todo: ['อนุมัติลา', 'check'] }) : TABS;
 }
 function bar() {
   const tabs = menu(), nav = $('nav'); nav.hidden = false; nav.textContent = '';
   Object.keys(tabs).forEach(k => {
-    const n = k === 'todo' ? st.pending.length : k === 'check' && work ? work.pend.length : k === 'pay' && work ? work.pay.length : 0;
+    const n = k === 'todo' ? st.pending.length : k === 'check' && work ? work.pend.length : k === 'pay' && work ? work.pay.length : k === 'cars' ? carsTodo() : 0;
     const b = btn('', '', () => go(k)); b.append(icon(tabs[k][1]), tabs[k][0] + (n ? ' (' + n + ')' : ''));
-    if (k === tab) b.setAttribute('aria-current', 'page');
+    if (k === tab || (k === 'cars' && tab === 'docs')) b.setAttribute('aria-current', 'page');
     nav.append(b);
   });
 }
@@ -205,7 +211,7 @@ function home() {
   const recent = st.advances.concat(st.leaves).filter(x => x.status === 'รอดำเนินการ' && x.can);
   return [el('h1', '', 'ข้อมูลของฉัน'), money(), el('div', 'two', quota('ลากิจ', 'ลากิจเหลือ'), quota('พักร้อน', 'พักร้อนเหลือ')),
     el('div', 'two', btn('ขอเบิกเงิน', 'main', () => go('adv')), btn('ขอลางาน', '', () => go('leave'))),
-    st.work && el('div', 'two', iconBtn('bill', 'เคลียร์เงิน', () => go('clear')), iconBtn('fuel', 'เติมน้ำมัน', () => go('fuel'))),
+    st.work && el('div', 'two', iconBtn('bill', 'เคลียร์เงิน', () => go('clear')), iconBtn('fuel', 'เติมน้ำมัน', () => go('fuel'))), st.work && iconBtn('truck', 'ดูแลรถ แจ้งซ่อม', () => go('care')), ...oilHome(),
     st.docs.length && el('h2', '', 'เอกสารใกล้หมดอายุ'), ...st.docs.map(docItem),
     st.news.length && el('h2', '', 'ประกาศ'), ...st.news.map(n => { const b = el('div', '', n.body); b.style.whiteSpace = 'pre-line'; return el('div', 'card', el('div', 'strong', n.title), b, el('div', 'mute', day(n.date))); }),
     recent.length && el('h2', '', 'รออนุมัติ'), ...recent.map(item)];
@@ -304,17 +310,17 @@ function cal() {
     const k = key(d), who = st.calendar.filter(c => c.dates.includes(k)), hol = st.holidays[k];
     const limit = new Set(who.filter(c => c.type !== 'ลาป่วย' && !c.free).map(c => c.name)).size;
     grid.append(el('div', (who.length ? (limit >= st.maxOff && !(st.noCap || []).includes(m + 1) ? 'full' : 'has') : hol || new Date(y, m, d).getDay() === 0 ? 'off' : '') + (k === st.today ? ' now' : ''),
-      String(d), who.length > 0 && el('small', '', who.length + ' คน')));
+      String(d), who.length > 0 && el('small', '', who.length + ' คน'), parkedOn(k) > 0 && el('small', 'park', 'ซ่อม ' + parkedOn(k))));
     if (hol) list.push(el('div', 'card', el('div', 'strong', day(k)), el('div', 'off', hol)));
     if (who.length) list.push(el('div', 'card', el('div', 'strong', day(k)), ...who.map(c => el('div', 'row', el('span', '', c.name + ' · ' + c.type + (c.part !== 'เต็มวัน' ? ' ' + c.part : '')), tag(c.status)))));
   }
   const step = (t, n, label) => { const b = btn(t, 'small', () => { month += n; draw(); }); b.setAttribute('aria-label', label); if ((n < 0 && month <= -1) || (n > 0 && month >= 11)) { b.disabled = true; b.dataset.off = '1'; } return b; };
   return [el('div', 'card', el('div', 'row', step('‹', -1, 'เดือนก่อน'), el('span', 'mid', first.toLocaleDateString('th-TH', { month: 'long', year: 'numeric' })), step('›', 1, 'เดือนถัดไป')), el('div', 'gap', grid)),
-    ...(list.length ? list : [el('div', 'mute', 'เดือนนี้ไม่มีคนลา')])];
+    ...parkedList(key(1), key(new Date(y, m + 1, 0).getDate())), work && work.parked && work.parked.length > 0 && list.length > 0 && el('h2', '', 'วันหยุดและวันลา'), ...(list.length ? list : [el('div', 'mute', 'เดือนนี้ไม่มีคนลา')])];
 }
-function docs() { return [el('h2', '', 'เอกสารทั้งหมด'), ...(st.docs.length ? st.docs.map(docItem) : [el('div', 'card', 'ยังไม่มีข้อมูล เพิ่มได้ในแท็บ เอกสาร ของชีท')])]; }
+function docs() { return [st.admin && st.work && carSegs(), el('h2', '', 'เอกสารทั้งหมด'), ...(st.docs.length ? st.docs.map(docItem) : [el('div', 'card', 'ยังไม่มีข้อมูล เพิ่มได้ในแท็บ เอกสาร ของชีท')])]; }
 // ===== เคลียร์เงินและเติมน้ำมัน =====
-const WORK_TABS = ['clear', 'fuel', 'check', 'pay'], WORK_LOGS = ['clear', 'fuel'];
+const WORK_TABS = ['clear', 'fuel', 'check', 'pay', 'care', 'cars'], WORK_LOGS = ['clear', 'fuel'];
 let work = null, workAt = 0, workBusy = false, draft = null, tank = null, openNo = '', backNo = '', picks = {};
 const thumbs = {};
 const num = v => Number(String(v).replace(/,/g, '')) || 0;
@@ -329,7 +335,7 @@ function redraw() { const y = scrollY; draw(); scrollTo(0, y); }
 async function loadWork() {
   if (workBusy) return;
   workBusy = true;
-  try { work = (await api({ action: 'work' })).w; workAt = Date.now(); if (WORK_TABS.includes(tab) || tab === 'log') draw(); else bar(); }
+  try { work = (await api({ action: 'work' })).w; workAt = Date.now(); if (WORK_TABS.includes(tab) || tab === 'log') draw(); else if (tab === 'home' || tab === 'cal' || (tab === 'todo' && st.approver)) redraw(); else bar(); }
   catch (e) {
     if (WORK_TABS.includes(tab) || tab === 'log') { say(e instanceof TypeError ? 'เชื่อมต่อไม่ได้' : e.message, true); $('view').replaceChildren(btn('ลองใหม่', 'main', () => { say(''); draw(); })); }
   } finally { workBusy = false; }
@@ -372,8 +378,9 @@ async function readSlip(g, w, h) {
   return '';
 }
 let upping = 0;
-function camera(list, label, save) {
-  const f = input('file', { accept: 'image/*', multiple: true, hidden: true }), b = btn('', 'cam' + (list.length ? ' has' : ''), () => f.click()), t = el('span', '', list.length ? 'ใบเสร็จ ' + list.length + ' รูป แตะเพื่อเพิ่ม' : label);
+function camera(list, label, save, word) {
+  word = word || 'ใบเสร็จ';
+  const f = input('file', { accept: 'image/*', multiple: true, hidden: true }), b = btn('', 'cam' + (list.length ? ' has' : ''), () => f.click()), t = el('span', '', list.length ? (word === 'รูป' ? 'แนบแล้ว ' : 'ใบเสร็จ ') + list.length + ' รูป แตะเพื่อเพิ่ม' : label);
   b.append(icon('cam'), t);
   f.onchange = async () => {
     const files = [...f.files].slice(0, 10 - list.length);
@@ -383,7 +390,7 @@ function camera(list, label, save) {
       for (let i = 0; i < files.length; i++) {
         t.textContent = 'กำลังส่งรูป ' + (i + 1) + '/' + files.length;
         const { data, slip } = await shrink(files[i]), r = await api({ action: 'photo', data, slip });
-        if (r.dup && r.dup.length && !await ask('ใบเสร็จนี้อาจซ้ำ', r.dup.map(x => x.replace(/^รูป 1 /, '')).join('\n') + '\n\nถ้าใช้ซ้ำโดยตั้งใจ ให้เขียนเหตุผลในหมายเหตุ', 'ใช้รูปนี้')) continue;
+        if (r.dup && r.dup.length && !await ask(word + 'นี้อาจซ้ำ', r.dup.map(x => x.replace(/^รูป 1 /, '')).join('\n') + '\n\nถ้าใช้ซ้ำโดยตั้งใจ ให้เขียนเหตุผลในหมายเหตุ', 'ใช้รูปนี้')) continue;
         list.push(r.token); thumbs[r.token] = data; save();
       }
       say('');
@@ -399,7 +406,7 @@ async function show(token, remove) {
   box.replaceChildren(btn('ปิดรูป', '', close), im, ...(remove ? [btn('ลบรูปนี้', 'red gap', () => { close(); remove(); })] : []));
   box.hidden = false; box.scrollTop = 0;
 }
-function photoBtns(list) { return list.length > 0 && el('div', 'pics', ...list.map((k, i) => btn('ดูใบเสร็จ ' + (i + 1), 'small', () => show(k)))); }
+function photoBtns(list, word) { return list.length > 0 && el('div', 'pics', ...list.map((k, i) => btn((word || 'ดูใบเสร็จ') + ' ' + (i + 1), 'small', () => show(k)))); }
 
 // ----- คนขับ: เคลียร์เงิน -----
 const blankPart = () => ({ v: {}, ph: [] });
@@ -426,17 +433,17 @@ function clear() {
   const big = el('div', 'big'), hand = el('div', 'mute'), send = btn('', 'main gap', submit);
   const total = () => d.boxes.reduce((a, b) => a + sumPart(b), sumPart(d.trip)), heads = [];
   const upd = () => {
-    const t = total(), left = work.hand + d.old - t, trip = Object.keys(d.trip.v).length > 0, bad = !d.boxes.every(okPart) || (trip && !okPart(d.trip));
+    const t = total(), left = work.hand + d.old - t, trip = Object.keys(d.trip.v).length > 0, pm = patchMiss(d), bad = !d.boxes.every(okPart) || (trip && !okPart(d.trip)) || !!pm;
     big.textContent = m2(t) + ' บาท';
     hand.textContent = left < 0 ? 'คุณสำรองเงินตัวเอง ' + m2(-left) + ' บาท' : 'เงินในมือเหลือ ' + m2(left) + ' จาก ' + m2(work.float) + ' บาท'; hand.className = left < 0 ? 'warn' : 'mute';
     heads.forEach(f => f());
-    send.textContent = bad ? 'ใส่ยอดและใบเสร็จให้ครบ' : d.no ? 'ส่งแก้ไข' : 'ส่งเคลียร์เงิน'; send.disabled = bad; send.dataset.off = bad ? '1' : '';
+    send.textContent = pm || (bad ? 'ใส่ยอดและใบเสร็จให้ครบ' : d.no ? 'ส่งแก้ไข' : 'ส่งเคลียร์เงิน'); send.disabled = bad; send.dataset.off = bad ? '1' : '';
   };
   async function submit() {
     if (upping) return say('รอส่งรูปให้เสร็จก่อน', true);
     const t = total(), n = d.boxes.length, pack = p => ({ cost: Object.fromEntries(Object.entries(p.v).map(([k, x]) => [k, num(x)])), photos: p.ph });
     if (!await ask('ส่งเคลียร์เงิน ' + m2(t) + ' บาท?', n + ' ตู้\nตรวจยอดกับใบเสร็จให้ตรงกันก่อนส่ง', 'ส่ง')) return;
-    const r = await run({ action: 'clear', key: d.key, no: d.no, note: d.note, boxes: d.boxes.map(pack), trip: pack(d.trip) });
+    const r = await run({ action: 'clear', key: d.key, no: d.no, note: d.note, boxes: d.boxes.map(pack), trip: pack(d.trip), patch: PATCH in d.trip.v && work.cars.length && d.patch ? { plate: d.patch.plate, tail: d.patch.tail, skip: d.patch.skip, pos: d.patch.items.map(x => x.pos) } : null });
     if (r) { draft = null; keep('nrc_clear'); sent = { kind: 'clear', line: r.sent.no + ' · ' + r.sent.n + ' ตู้ · ' + m2(r.sent.total) + ' บาท' }; draw(); }
   }
   const boxes = d.boxes.map((b, i) => {
@@ -452,7 +459,7 @@ function clear() {
   const any = Object.keys(d.trip.v).length > 0;
   const out = [el('h1', '', d.no ? 'แก้ไข ' + d.no : 'เคลียร์เงินวิ่งงาน'), el('div', 'card hero', el('div', 'mute', 'บริษัทจะโอนคืนให้'), big, hand), ...boxes,
     d.boxes.length < 10 && btn('+ เพิ่มตู้', '', () => { d.boxes.push(blankPart()); d.open = d.boxes.length - 1; save(); redraw(); }),
-    el('div', 'card gap', el('div', 'strong', 'ค่าใช้จ่ายรวมของเที่ยว'), el('div', 'mute', 'รายการที่แยกตู้ไม่ได้ ถ้าไม่มีให้ข้าม'), ...costs(d.trip, work.tripCost, save, upd), any && camera(d.trip.ph, 'ถ่ายใบเสร็จ', save)),
+    el('div', 'card gap', el('div', 'strong', 'ค่าใช้จ่ายรวมของเที่ยว'), el('div', 'mute', 'รายการที่แยกตู้ไม่ได้ ถ้าไม่มีให้ข้าม'), ...costs(d.trip, work.tripCost, save, upd), patchBox(d, save), any && camera(d.trip.ph, 'ถ่ายใบเสร็จ', save)),
     el('div', 'card', ...field('note', 'หมายเหตุ (ถ้ามี)', note)), send,
     (d.no || total() > 0) && btn('ล้างแล้วเริ่มใหม่', 'red gap', async () => { if (await ask('ล้างข้อมูลที่กรอกไว้?', 'รายการที่ส่งไปแล้วไม่หาย', 'ล้าง')) { draft = null; keep('nrc_clear'); draw(); } })];
   upd(); return out;
@@ -462,7 +469,7 @@ function clear() {
 function fuel() {
   if (sent) return sentBox('บันทึกแล้ว', sent.line, '', 'บันทึกอีกครั้ง', () => go('fuel'));
   if (!work.cars.length) return [el('h1', '', 'เติมน้ำมัน'), el('div', 'card', 'ยังไม่ได้ผูกทะเบียนรถกับชื่อนี้ กรุณาแจ้งออฟฟิศ')];
-  const f = tank = tank || kept('nrc_fuel') || { who: st.name, key: newKey(), plate: work.cars[0].plate, kind: 'รถ', pump: '', lit: '', amt: '', odo: '', broken: false, ph: [], note: '', date: '' };
+  const f = tank = tank || kept('nrc_fuel') || { who: st.name, key: newKey(), plate: work.cars[0].plate, kind: 'รถ', pump: '', lit: '', amt: '', odo: '', broken: !!work.cars[0].broken, ph: [], note: '', date: '' };
   if (!work.cars.some(c => c.plate === f.plate)) f.plate = work.cars[0].plate;
   const save = () => keep('nrc_fuel', f), car = work.cars.find(c => c.plate === f.plate), meter = f.kind === 'รถ' && !f.broken;
   const set = k => v => { f[k] = v; save(); redraw(); }, text = (k, o) => { const i = input('text', Object.assign({ autocomplete: 'off', maxLength: 12, value: f[k] }, o)); i.oninput = () => { f[k] = i.value; save(); upd(); }; return i; };
@@ -500,7 +507,7 @@ function fuel() {
 function flag(c) { return c.paid ? el('span', 'tag ok', 'โอนแล้ว') : el('span', 'tag ' + ({ 'รอตรวจ': 'wait', 'ตรวจแล้ว': 'ok', 'ส่งกลับให้แก้': 'no' }[c.status] || ''), c.status === 'ตรวจแล้ว' ? 'รอโอน' : c.status === 'ส่งกลับให้แก้' ? 'ต้องแก้ไข' : c.status); }
 function lines(b) {
   return el('div', 'lines', el('div', 'row strong', el('span', '', b.n === 'รวมเที่ยว' ? 'ค่าใช้จ่ายรวมของเที่ยว' : 'ตู้ที่ ' + b.n + (b.box ? ' · ' + b.box : '')), el('span', '', m2(b.total))),
-    ...b.cost.map(([k, v]) => el('div', 'row mute', el('span', '', bare(k) + (k === work.ot && !b.photos.length ? ' (ไม่มีใบเสร็จ)' : '')), el('span', '', m2(v)))));
+    ...b.cost.map(([k, v]) => el('div', 'row mute', el('span', '', bare(k) + (k === work.ot && !b.photos.length ? ' (ไม่มีใบเสร็จ)' : '')), el('span', '', m2(v)))), b.patch && el('div', b.patch.items.some(x => x.nth > 1) ? 'warn' : 'mute', patchText(b.patch)));
 }
 function workLog() {
   if (logTab === 'fuel') return work.fuels.length ? work.fuels.map(f => el('div', 'card', el('div', 'row', el('span', 'strong', m2(f.amt) + ' บาท'), f.status === 'ยกเลิก' && el('span', 'tag', 'ยกเลิก')),
@@ -512,7 +519,7 @@ function workLog() {
       back && el('div', 'note bad', c.note), ...c.boxes.map(lines),
       back && btn('แก้ไขแล้วส่งใหม่', 'main gap', () => {
         const part = b => ({ v: Object.fromEntries(b.cost.map(([k, v]) => [k, String(v)])), ph: b.photos.slice() }), trip = c.boxes.find(b => b.n === 'รวมเที่ยว');
-        draft = Object.assign(newDraft(), { no: c.no, old: c.total, boxes: c.boxes.filter(b => b !== trip).map(part), trip: trip ? part(trip) : blankPart() }); keep('nrc_clear', draft); go('clear');
+        draft = Object.assign(newDraft(), { no: c.no, old: c.total, boxes: c.boxes.filter(b => b !== trip).map(part), trip: trip ? part(trip) : blankPart(), patch: trip && trip.patch ? { plate: trip.patch.plate, tail: trip.patch.tail, items: trip.patch.items.map(x => ({ pos: x.pos })), skip: false } : Object.assign(newPatch(), { skip: !!trip }) }); keep('nrc_clear', draft); go('clear');
       }),
       !c.paid && (back || c.status === 'รอตรวจ') && btn('ยกเลิก', 'red small gap', async () => { if (await ask('ยกเลิก ' + c.no + '?', m2(c.total) + ' บาท', 'ยกเลิกรายการ')) run({ action: 'clearCancel', no: c.no }, 'ยกเลิกแล้ว'); }));
   }) : [el('div', 'mute', 'ยังไม่มีรายการ')];
@@ -553,6 +560,197 @@ function pay() {
       btn('โอนแล้ว ' + m2(p.total) + ' บาท', 'main gap', async () => { if (await ask('โอนเงินแล้วใช่ไหม?', p.name + '\n' + m2(p.total) + ' บาท\n\nกดหลังจากโอนจริงแล้วเท่านั้น', 'โอนแล้ว')) run({ action: 'clearPay', name: p.name, nos: p.nos, total: p.total }, 'บันทึกแล้ว ' + p.name); }))) : [el('div', 'card', 'ไม่มียอดค้างโอน')])];
 }
 
+// ===== ดูแลรถ: ถ่ายน้ำมันเครื่อง เปลี่ยนยาง แจ้งซ่อม =====
+let job = null, openCar = '', openFix = '';
+const short = p => String(p || '').replace(/ ชบ$/, '');
+const OIL_TAG = { over: ['no', 'เกินกำหนด'], due: ['no', 'ถึงกำหนด'], soon: ['wait', 'ใกล้ถึงกำหนด'], ok: ['ok', 'ปกติ'], none: ['', 'ยังไม่มีข้อมูล'] };
+const FIX_TAG = { 'แจ้งแล้ว': 'wait', 'กำลังซ่อม': 'wait', 'เสร็จแล้ว': 'ok' };
+function oilTag(c) { return el('span', 'tag ' + OIL_TAG[c.oil.state][0], OIL_TAG[c.oil.state][1]); }
+function oilHome() {
+  if (!work || st.admin) return [];
+  return work.cars.filter(c => ['soon', 'due', 'over'].includes(c.oil.state)).map(c => el('div', 'card', el('div', 'row', el('span', 'strong', 'น้ำมันเครื่อง ' + short(c.plate)), oilTag(c)), el('div', c.oil.state === 'soon' ? 'mute' : 'warn', c.oil.text)));
+}
+function oilHero(c) {
+  const o = c.oil, fill = el('i'); fill.style.width = (o.used || 0) + '%';
+  return el('div', 'card hero', el('div', 'mute', 'ถ่ายน้ำมันเครื่องครั้งต่อไป'), el('div', 'big', o.text), o.state !== 'none' && el('div', 'bar', fill),
+    el('div', 'mute', o.state === 'none' ? 'ถ่ายครั้งต่อไปให้กดบันทึก ระบบจะเริ่มนับให้' : 'ถ่ายล่าสุด ' + (c.oilOdo ? m2(c.oilOdo) + ' กม.' : '') + (c.oilDate ? (c.oilOdo ? ' · ' : '') + day(c.oilDate) : '')),
+    (o.state === 'due' || o.state === 'over') && el('div', 'warn', OIL_TAG[o.state][1] + ' กรุณาแจ้งออฟฟิศเพื่อนัดถ่าย'));
+}
+function newJob(kind, plate) {
+  const c = work.cars.find(x => x.plate === plate);
+  job = { who: st.name, kind, key: newKey(), plate, date: '', odo: '', broken: !!c.broken, ph: [], note: '', shop: '', cost: '', type: 'เปลี่ยนยาง', items: [], tail: '', detail: '', sym: [], part: 'หัวลาก', text: '', run: null };
+  keep('nrc_job', job); sent = null; say(''); draw(); scrollTo(0, 0);
+}
+function closeJob() { job = null; keep('nrc_job'); redraw(); scrollTo(0, 0); }
+const jobBtns = plate => [iconBtn('tool', 'แจ้งซ่อม', () => newJob('fix', plate)), el('div', 'two gap', iconBtn('wheel', 'เปลี่ยนยาง', () => newJob('tire', plate)), iconBtn('oil', 'ถ่ายน้ำมันเครื่อง', () => newJob('oil', plate)))];
+function restoreJob() {
+  if (!job) { job = kept('nrc_job'); if (job && !work.cars.some(c => c.plate === job.plate)) { job = null; keep('nrc_job'); } }
+  return job;
+}
+function careSent() { return [el('div', 'card done', icon('check'), el('div', 'mid', sent.title), el('div', 'strong', sent.line), sent.sub && el('div', 'mute', sent.sub)), btn('กลับหน้าดูแลรถ', 'main', () => go(st.admin ? 'cars' : 'care'))]; }
+function care() {
+  if (sent) return careSent();
+  if (!work.cars.length) return [el('h1', '', 'ดูแลรถ'), el('div', 'card', 'ยังไม่ได้ผูกทะเบียนรถกับชื่อนี้ กรุณาแจ้งออฟฟิศ')];
+  if (restoreJob()) return jobForm();
+  if (!work.cars.some(c => c.plate === openCar)) openCar = work.cars[0].plate;
+  const c = work.cars.find(x => x.plate === openCar), here = x => x.plate === c.plate, fx = work.fixes.filter(here), past = history_(here);
+  return [el('h1', '', 'ดูแลรถ ' + short(c.plate)), work.cars.length > 1 && picker(work.cars.map(x => [x.plate, short(x.plate)]), () => openCar, v => { openCar = v; redraw(); }), oilHero(c), ...jobBtns(c.plate),
+    fx.length > 0 && el('h2', '', 'แจ้งซ่อม'), ...fx.map(fixCard), past.length > 0 && el('h2', '', 'ประวัติของรถคันนี้'), ...past];
+}
+function undo(action, id, title, text) { return btn('ยกเลิก', 'red small gap', async () => { if (await ask('ยกเลิกรายการนี้?', title + '\n' + text, 'ยกเลิกรายการ')) run(Object.assign({ action }, id), 'ยกเลิกแล้ว'); }); }
+function history_(filter) {
+  const oils = work.oils.filter(filter).map(o => [o.date, el('div', 'card', el('div', 'row', el('span', 'strong', 'ถ่ายน้ำมันเครื่อง'), el('span', 'mute', day(o.date))), el('div', 'mute', [st.admin && short(o.plate), o.odo ? m2(o.odo) + ' กม.' : 'ไมล์เสีย', o.shop, o.cost > 0 && m2(o.cost) + ' บาท', st.admin && o.name].filter(Boolean).join(' · ')), photoBtns(o.photos, 'ดูรูป'),
+    o.can && undo('oilCancel', { id: o.id }, 'ถ่ายน้ำมันเครื่อง', short(o.plate) + ' ' + day(o.date)))]);
+  const tires = work.tires.filter(filter).map(t => [t.date, el('div', 'card', el('div', 'row', el('span', 'strong', t.type + ' ' + t.items.length + ' เส้น'), el('span', 'mute', day(t.date))),
+    el('div', 'mute', [(st.admin || t.tail) && short(t.plate) + (t.tail ? ' หาง ' + t.tail : ''), t.odo > 0 && m2(t.odo) + ' กม.', t.detail, st.admin && t.name].filter(Boolean).join(' · ')),
+    el('div', 'lines', ...t.items.map(x => el('div', 'row', el('span', 'strong', x.pos), el('span', x.nth > 1 ? 'warn' : 'mute', t.type === 'ปะยาง' ? 'ปะครั้งที่ ' + x.nth : x.put || (t.photos.length ? 'ดูในรูป' : '-'))))), photoBtns(t.photos, 'ดูรูป'), t.can && undo('tireCancel', { id: t.id }, t.type + ' ' + t.items.length + ' เส้น', short(t.plate) + ' ' + day(t.date)))]);
+  return oils.concat(tires).sort((a, b) => a[0] < b[0] ? 1 : a[0] > b[0] ? -1 : 0).map(x => x[1]);
+}
+function fixCard(f) {
+  const live = f.status !== 'เสร็จแล้ว', open = st.admin && live && openFix === f.no;
+  const out = el('div', 'card', el('div', 'row', el('span', 'strong', f.sym), el('span', 'tag ' + (live && !f.run ? 'no' : FIX_TAG[f.status]), live && !f.run ? 'วิ่งไม่ได้ · ' + f.status : f.status)),
+    el('div', '', f.text), el('div', 'mute', [short(f.plate) + (f.tail ? ' หาง ' + f.tail : ''), day(f.date), st.admin && f.name, f.no].filter(Boolean).join(' · ')),
+    (f.shop || f.work || f.cost > 0) && el('div', 'mute', [f.shop, f.work, f.cost > 0 && m2(f.cost) + ' บาท'].filter(Boolean).join(' · ')), f.done ? el('div', 'mute', 'เสร็จ ' + day(f.done)) : (f.start || f.eta) && el('div', f.eta && f.eta < st.today ? 'warn' : 'mute', [f.start && 'จอด ' + day(f.start), f.eta ? 'คาดว่าเสร็จ ' + day(f.eta) : 'ยังไม่กำหนดวันเสร็จ'].filter(Boolean).join(' · ')), photoBtns(f.photos, 'ดูรูป'));
+  if (st.admin && live && !open) out.append(btn('อัปเดตงานซ่อม', 'small gap', () => { openFix = f.no; redraw(); }));
+  if (open) {
+    const shop = input('text', { maxLength: 100, value: f.shop }), cost = input('text', { inputMode: 'decimal', maxLength: 12, value: f.cost || '' }), what = input('text', { maxLength: 200, value: f.work }), from = input('date', { value: f.start || st.today }), eta = input('date', { value: f.eta || '', min: f.start || st.today });
+    from.onchange = () => { eta.min = from.value; };
+    const set = (s, ok) => run({ action: 'fixSet', no: f.no, status: s, shop: shop.value, cost: num(cost.value), work: what.value, from: from.value, eta: eta.value }, ok).then(r => { if (r) { openFix = ''; redraw(); } });
+    out.append(el('div', 'two', el('div', '', ...field('ffrom', 'จอดตั้งแต่', from)), el('div', '', ...field('feta', 'คาดว่าเสร็จ', eta))), el('div', 'mute', 'กด "' + (f.status === 'กำลังซ่อม' ? 'บันทึก' : 'กำลังซ่อม') + '" แล้วรถจะขึ้นในปฏิทินว่าไม่พร้อมวิ่ง'), ...field('fshop', 'อู่/ศูนย์', shop), ...field('fcost', 'ค่าใช้จ่าย (บาท)', cost), ...field('fwork', 'ซ่อมอะไรไปบ้าง', what),
+      el('div', 'two gap', btn(f.status === 'กำลังซ่อม' ? 'บันทึก' : 'กำลังซ่อม', '', () => set('กำลังซ่อม', 'บันทึกแล้ว')), btn('ซ่อมเสร็จแล้ว', 'main', () => set('เสร็จแล้ว', 'ปิดงานซ่อมแล้ว'))));
+  }
+  if (f.can && !open) out.append(undo('fixCancel', { no: f.no }, f.sym, short(f.plate)));
+  return out;
+}
+
+// ----- ผังล้อ ตามใบรายงานการซ่อมบำรุงรักษายาง: L ซ้าย R ขวา F หน้า D เพลาขับ T เพลาหาง -----
+const AXLES = [['F1', 'ล้อหน้า'], ['D1', 'เพลาขับ 1'], ['D2', 'เพลาขับ 2'], ['T1', 'เพลาหาง 1'], ['T2', 'เพลาหาง 2'], ['T3', 'เพลาหาง 3']];
+// ปะยาง: อยู่ในหน้าเคลียร์เงิน ให้แตะล้อที่ปะ แล้วบันทึกเข้าประวัติยางเอง
+const PATCH = 'ค่าปะยาง';
+const newPatch = () => ({ plate: '', tail: '', items: [], skip: false });
+function patchMiss(d) {
+  if (!work.cars.length || !(PATCH in d.trip.v)) return '';
+  const p = d.patch = d.patch || newPatch(); if (p.skip) return '';
+  return !p.items.length ? 'แตะล้อที่ปะยาง' : p.items.some(x => x.pos[1] === 'T') && !p.tail ? 'เลือกทะเบียนหาง' : '';
+}
+function patchBox(d, save) {
+  if (!work.cars.length || !(PATCH in d.trip.v)) return null;
+  const p = d.patch = d.patch || newPatch(); if (!work.cars.some(c => c.plate === p.plate)) p.plate = work.cars[0].plate;
+  const up = () => { save(); redraw(); }, tap = pos => { const i = p.items.findIndex(x => x.pos === pos); if (i < 0) p.items.push({ pos }); else p.items.splice(i, 1); up(); };
+  return el('div', 'gap', el('div', 'strong', 'ปะล้อไหน · ' + short(p.plate)), !p.skip && work.cars.length > 1 && picker(work.cars.map(c => [c.plate, short(c.plate)]), () => p.plate, v => { p.plate = v; up(); }), !p.skip && wheels(p, tap, 'ptail', up),
+    btn(p.skip ? '✓ ไม่ระบุล้อ (แตะเพื่อยกเลิก)' : 'จำไม่ได้ หรือเป็นรถคันอื่น', 'small gap', () => { p.skip = !p.skip; up(); }));
+}
+const patchText = p => 'ปะล้อ ' + p.items.map(x => x.pos + (x.nth > 1 ? ' (ครั้งที่ ' + x.nth + ')' : '')).join(', ') + ' · ' + short(p.plate) + (p.tail ? ' หาง ' + p.tail : '');
+// เลือกทะเบียนหางก่อน แล้วแสดงล้อตามจำนวนเพลาของหางนั้น
+const axlesOf = tail => AXLES.filter(([a]) => a[0] !== 'T' || (tail && Number(a[1]) <= ((work.axles || {})[tail] || 3)));
+function setTail(j, v) { const have = axlesOf(v).map(a => a[0]); j.tail = v; j.items = j.items.filter(x => have.includes(x.pos.slice(1, 3))); }
+function wheels(j, tap, id, after) {
+  const box = el('div', 'rig'), w = (pos, label) => { const on = j.items.some(x => x.pos === pos), b = btn('', 'wh' + (pos.endsWith('F1') ? ' one' : ''), () => tap(pos)); b.append(el('b', '', pos.split(' ')[0]), el('small', '', on ? '✓' : label)); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', pos); return b; };
+  box.append(el('div', 'rh', 'ซ้าย'), el('div', 'rm', 'หน้ารถ ▲'), el('div', 'rh', 'ขวา'));
+  const pick = el('div', 'rt', ...field(id, 'หาง (เลือกทะเบียนก่อน ถ้าทำแค่หัวลากให้ข้าม)', select(work.tails.map(t => [t, t]), j.tail, v => { setTail(j, v); after(); }, 'เลือกทะเบียนหาง')));
+  axlesOf(j.tail).forEach(([a, name]) => {
+    if (a === 'T1') box.append(pick);
+    box.append(...(a === 'F1' ? [w('LF1', 'ซ้าย')] : [w('L' + a + ' นอก', 'นอก'), w('L' + a + ' ใน', 'ใน')]), el('div', 'ax', name), ...(a === 'F1' ? [w('RF1', 'ขวา')] : [w('R' + a + ' ใน', 'ใน'), w('R' + a + ' นอก', 'นอก')]));
+  });
+  if (!j.tail) box.append(pick);
+  return box;
+}
+function select(list, value, set, first) {
+  const s = el('select'); s.append(Object.assign(el('option', '', first), { value: '' }), ...list.map(([v, t]) => Object.assign(el('option', '', t), { value: v })));
+  s.value = value; s.onchange = () => set(s.value); return s;
+}
+function jobForm() {
+  const j = job, c = work.cars.find(x => x.plate === j.plate), save = () => keep('nrc_job', j), set = k => v => { j[k] = v; save(); redraw(); };
+  const text = (k, o) => { const i = input('text', Object.assign({ autocomplete: 'off', maxLength: 100, value: j[k] }, o)); i.oninput = () => { j[k] = i.value; save(); upd(); }; return i; };
+  const title = { oil: 'ถ่ายน้ำมันเครื่อง', tire: 'เปลี่ยนยาง', fix: 'แจ้งซ่อม' }[j.kind], swap = j.type === 'สลับยาง', info = el('div', 'note'), send = btn('', 'main gap', submit), out = [];
+  const when_ = j.date && j.date >= work.careFrom && j.date <= st.today ? j.date : st.today;
+  const tailPick = () => field('tail', 'ทะเบียนหาง', select(work.tails.map(t => [t, t]), j.tail, set('tail'), 'เลือกทะเบียนหาง'));
+  const tailOnly = () => j.kind === 'tire' && j.items.length > 0 && j.items.every(x => x.pos[1] === 'T'); // เฉพาะยางหาง ไม่บังคับเลขไมล์
+  const worn = pos => (((work.wheels[pos[1] === 'T' ? j.tail : j.plate] || {})[pos]) || {}).put || '';
+  // ช่องที่ยังขาด ข้อความแรกจะขึ้นบนปุ่ม
+  const miss = () => {
+    if (j.kind !== 'fix' && !j.broken && !(num(j.odo) > 0) && !(tailOnly() && !j.odo.trim())) return 'ใส่เลขไมล์';
+    if (j.kind === 'tire') {
+      if (!j.items.length) return 'แตะล้อที่' + (swap ? 'สลับ' : 'เปลี่ยน');
+      if (j.items.some(x => x.pos[1] === 'T') && !j.tail) return 'เลือกทะเบียนหาง';
+      if (swap && j.items.length < 2) return 'แตะล้ออย่างน้อย 2 เส้น';
+      if (swap && (j.items.some(x => !x.from) || new Set(j.items.map(x => x.from)).size < j.items.length)) return 'เลือกว่ายางมาจากล้อไหน';
+      if (!swap && !j.ph.length && j.items.some(x => !x.put.trim())) return 'ใส่หมายเลขยางหรือถ่ายรูป';
+    }
+    if (j.kind === 'fix') {
+      if (!j.sym.length) return 'เลือกอาการ';
+      if (j.part === 'หาง' && !j.tail) return 'เลือกทะเบียนหาง';
+      if (j.run === null) return 'เลือกว่าวิ่งต่อได้ไหม';
+      if (!j.text.trim() && (!j.run || j.sym.includes('อื่น ๆ'))) return j.run ? 'เขียนรายละเอียดอาการ' : 'เขียนว่ารถจอดที่ไหน';
+    }
+    return '';
+  };
+  const upd = () => {
+    const m = miss(), n = num(j.odo), far = j.kind !== 'fix' && !j.broken && n > 0 && c.odo > 0 && (n > c.odo + 5000 || n < c.odo - (st.admin ? 100000 : 15000));
+    info.hidden = !far; info.className = 'note bad'; info.replaceChildren(el('span', '', 'เลขไมล์ห่างจากที่เติมน้ำมันล่าสุดมาก'), el('span', '', m2(c.odo)));
+    send.textContent = far ? 'ตรวจเลขไมล์ก่อน' : m || (j.kind === 'fix' ? 'ส่งแจ้งซ่อม' : 'บันทึก'); send.disabled = !!m || far; send.dataset.off = m || far ? '1' : '';
+  };
+  async function submit() {
+    if (upping) return say('รอส่งรูปให้เสร็จก่อน', true);
+    const odoText = j.broken ? 'ไมล์เสีย' : !j.odo.trim() ? 'ไม่ได้ใส่เลขไมล์' : 'ไมล์ ' + m2(num(j.odo)), base = { action: j.kind, key: j.key, plate: j.plate, photos: j.ph, note: j.note };
+    const q = j.kind === 'fix' ? { sym: j.sym, part: j.part, tail: j.tail, text: j.text, run: j.run } : Object.assign({ date: when_, odo: num(j.odo), broken: j.broken }, j.kind === 'oil' ? { shop: j.shop, cost: num(j.cost) } : { type: j.type, items: j.items, tail: j.tail, detail: j.detail });
+    const line = j.kind === 'fix' ? j.sym.join(', ') + '\n' + (j.run ? 'วิ่งต่อได้' : 'วิ่งไม่ได้') : j.kind === 'oil' ? odoText + '\n' + day(when_) : j.items.length + ' เส้น: ' + j.items.map(x => x.pos).join(', ') + '\n' + odoText + '\n' + day(when_);
+    if (!await ask((j.kind === 'fix' ? 'ส่งแจ้งซ่อม' : 'บันทึก' + (j.kind === 'oil' ? title : j.type)) + '?', short(j.plate) + (j.tail && (j.part === 'หาง' || j.items.some(x => x.pos[1] === 'T')) ? ' หาง ' + j.tail : '') + '\n' + line, j.kind === 'fix' ? 'ส่ง' : 'บันทึก')) return;
+    const r = await run(Object.assign(base, q));
+    if (!r) return;
+    sent = j.kind === 'fix' ? { title: 'แจ้งซ่อมแล้ว', line: r.sent.no + ' · ' + j.sym.join(', '), sub: st.admin ? '' : j.run ? 'ออฟฟิศจะเห็นในระบบ' : 'รถวิ่งไม่ได้ ให้โทรหาออฟฟิศด้วย' } : { title: 'บันทึกแล้ว', line: short(j.plate) + ' · ' + (j.kind === 'oil' ? title : j.type + ' ' + r.sent.n + ' เส้น') };
+    job = null; keep('nrc_job'); draw(); scrollTo(0, 0);
+  }
+  const head = () => {
+    const d = input('date', { min: work.careFrom, max: st.today, value: when_ }); d.onchange = () => set('date')(d.value === st.today ? '' : d.value);
+    return [...field('jdate', 'วันที่ทำ', d), ...(j.broken ? [] : field('jodo', tailOnly() ? 'เลขไมล์หัวลาก (เฉพาะยางหาง ไม่ใส่ก็ได้)' : 'เลขไมล์ตอนทำ (กม.)' + (c.odo ? ' เติมน้ำมันล่าสุด ' + m2(c.odo) : ''), text('odo', { inputMode: 'numeric', maxLength: 10 }))), info, btn(j.broken ? '✓ ไมล์เสีย' + (c.broken ? '' : ' (แตะเพื่อยกเลิก)') : 'ไมล์เสีย', 'small gap', () => { if (!c.broken) set('broken')(!j.broken); })];
+  };
+  if (j.kind === 'oil') out.push(el('div', 'card', ...head(), ...field('shop', 'อู่/ศูนย์ (ถ้ามี)', text('shop')), ...field('cost', 'ค่าใช้จ่าย (ถ้ามี)', text('cost', { inputMode: 'decimal', maxLength: 12 }))), camera(j.ph, 'ถ่ายใบเสร็จหรือเลขไมล์ (ถ้ามี)', save, 'รูป'));
+  if (j.kind === 'tire') {
+    const relink = () => { j.items.forEach(x => { if (!j.items.some(y => y.pos === x.from && y !== x)) x.from = ''; }); if (swap && j.items.length === 2) { j.items[0].from = j.items[1].pos; j.items[1].from = j.items[0].pos; } };
+    const tap = pos => { const i = j.items.findIndex(x => x.pos === pos); if (i >= 0) j.items.splice(i, 1); else j.items.push({ pos, out: worn(pos), put: '', from: '' }); relink(); save(); redraw(); };
+    const order = AXLES.flatMap(([a]) => a === 'F1' ? ['LF1', 'RF1'] : ['L' + a + ' นอก', 'L' + a + ' ใน', 'R' + a + ' ใน', 'R' + a + ' นอก']); j.items.sort((a, b) => order.indexOf(a.pos) - order.indexOf(b.pos));
+    const cell = (x, k, name) => { const i = input('text', { autocomplete: 'off', autocapitalize: 'characters', maxLength: 40, value: x[k] }); i.oninput = () => { x[k] = i.value; save(); upd(); }; return el('div', '', ...field(k + order.indexOf(x.pos), name, i)); };
+    out.push(el('div', 'card', el('div', 'strong', 'ประเภทการซ่อม'), Object.assign(picker([['เปลี่ยนยาง', 'เปลี่ยนยาง'], ['สลับยาง', 'สลับยาง']], () => j.type, v => { j.type = v; if (v === 'สลับยาง' && j.items.length === 2) { j.items[0].from = j.items[1].pos; j.items[1].from = j.items[0].pos; } save(); redraw(); }), { className: 'pick multi' }), ...head()),
+      el('div', 'card', el('div', 'strong', 'แตะล้อที่' + (swap ? 'สลับ' : 'เปลี่ยน')), wheels(j, tap, 'tail', () => { j.items.forEach(x => { if (x.pos[1] === 'T') x.out = worn(x.pos); }); relink(); save(); redraw(); })));
+    if (j.items.length) out.push(el('h2', '', (swap ? 'สลับ ' : 'เปลี่ยน ') + j.items.length + ' เส้น'), ...j.items.map(x => el('div', 'card', el('div', 'strong', x.pos), el('div', 'two', cell(x, 'out', swap ? 'หมายเลขยางเดิม' : 'หมายเลข (ถอด)'),
+      swap ? el('div', '', ...field('from' + order.indexOf(x.pos), 'ยางที่ใส่มาจาก', select(j.items.filter(y => y !== x).map(y => [y.pos, y.pos]), x.from, v => { x.from = v; save(); redraw(); }, 'เลือกล้อ'))) : cell(x, 'put', 'หมายเลข (ใส่)')))));
+    if (j.items.length) out.push(el('div', 'card', ...(swap ? [] : field('detail', 'ยี่ห้อและขนาดยางที่ใส่', text('detail', { maxLength: 80, placeholder: 'เช่น ROYAL BLACK 11R22.5' }))), ...field('jnote', 'หมายเหตุ (ถ้ามี)', text('note', { maxLength: 200 }))), camera(j.ph, swap ? 'ถ่ายรูป (ถ้ามี)' : 'ถ่ายหมายเลขยางเส้นใหม่', save, 'รูป'));
+  }
+  if (j.kind === 'fix') {
+    const sy = el('div', 'pick'); work.symptoms.forEach(s => { const b = btn(s, '', () => { const i = j.sym.indexOf(s); if (i < 0) j.sym.push(s); else j.sym.splice(i, 1); save(); redraw(); }); b.setAttribute('aria-pressed', String(j.sym.includes(s))); sy.append(b); });
+    const two = p => { p.className = 'pick multi'; return p; };
+    out.push(el('div', 'card', el('div', 'strong', 'อาการ (เลือกได้หลายอย่าง)'), sy, el('div', 'strong', 'เสียที่'), two(picker([['หัวลาก', 'หัวลาก'], ['หาง', 'หาง']], () => j.part, set('part'))), ...(j.part === 'หาง' ? tailPick() : []),
+      el('div', 'strong gap', 'รถวิ่งต่อได้ไหม'), two(picker([[true, 'วิ่งต่อได้'], [false, 'วิ่งไม่ได้']], () => j.run, set('run'))), ...field('text', j.run === false ? 'รถจอดอยู่ที่ไหน และเป็นอย่างไร' : 'รายละเอียด', text('text', { maxLength: 300 }))), camera(j.ph, 'ถ่ายรูปจุดที่เสีย (ถ้ามี)', save, 'รูป'));
+  }
+  upd();
+  return [el('h1', '', title + ' ' + short(j.plate)), ...out, send, btn('ยกเลิก ไม่บันทึก', 'red gap', async () => { if (!(j.odo || j.ph.length || j.items.length || j.sym.length || j.text) || await ask('ทิ้งข้อมูลที่กรอกไว้?', title, 'ทิ้ง')) closeJob(); })];
+}
+
+// ----- ปฏิทิน: รถจอดซ่อม -----
+const parkedOn = k => new Set(((work && work.parked) || []).filter(p => k >= p.from && k <= p.to).map(p => p.plate)).size;
+function parkedList(a, b) {
+  const list = ((work && work.parked) || []).filter(p => p.from <= b && p.to >= a);
+  return list.length ? [el('h2', '', 'รถจอดซ่อม ไม่พร้อมวิ่ง'), ...list.map(p => el('div', 'card', el('div', 'row', el('span', 'strong', (p.tail ? 'หาง ' : '') + short(p.plate)), el('span', 'tag ' + (p.done ? 'ok' : p.late ? 'no' : 'wait'), p.done ? 'เสร็จแล้ว' : p.late ? 'เลยวันที่คาด' : 'จอดซ่อม')),
+    el('div', '', [p.sym, p.shop].filter(Boolean).join(' · ')), el('div', p.late ? 'warn' : 'mute', p.done ? day(p.from) + (p.to !== p.from ? ' - ' + day(p.to) : '') : 'จอด ' + day(p.from) + ' · ' + (p.eta ? 'คาดว่าเสร็จ ' + day(p.eta) : 'ยังไม่กำหนดวันเสร็จ')), p.who && el('div', 'mute', 'คนขับประจำ ' + p.who)))] : [];
+}
+
+// ----- ผู้ดูแล: รถทุกคัน -----
+function carSegs() { return el('div', 'seg', ...[['cars', 'ดูแลรถ'], ['docs', 'เอกสาร']].map(([k, t]) => { const b = btn(t, '', () => go(k)); b.setAttribute('aria-pressed', String(k === tab)); return b; })); }
+function carsTodo() { return work && work.fixes ? work.fixes.filter(f => f.status !== 'เสร็จแล้ว').length + work.cars.filter(c => ['due', 'over'].includes(c.oil.state)).length : 0; }
+function cars() {
+  if (sent) return careSent();
+  if (restoreJob()) return jobForm();
+  const live = work.fixes.filter(f => f.status !== 'เสร็จแล้ว'), fin = work.fixes.filter(f => f.status === 'เสร็จแล้ว'), past = history_(() => true);
+  return [carSegs(), live.length > 0 && el('h2', '', 'งานซ่อมที่ยังไม่เสร็จ'), ...live.map(fixCard), work.often.length > 0 && el('h2', '', 'ยางที่ปะซ้ำ ควรตรวจ'), work.often.length > 0 && el('div', 'card', ...work.often.map(o => el('div', 'row', el('span', 'strong', short(o.plate) + ' · ' + o.pos), el('span', 'warn', 'ปะ ' + o.n + ' ครั้ง')))), el('h2', '', 'น้ำมันเครื่อง ' + work.cars.length + ' คัน'),
+    ...work.cars.map(c => {
+      const open = openCar === c.plate, top = btn('', 'tap', () => { openCar = open ? '' : c.plate; redraw(); }); top.setAttribute('aria-expanded', String(open));
+      top.append(el('div', 'row', el('div', '', el('div', 'mid', short(c.plate)), el('div', 'mute', c.who)), el('div', 'end', oilTag(c), c.oil.state !== 'none' && el('div', c.oil.state === 'due' || c.oil.state === 'over' ? 'warn' : 'mute', c.oil.text))));
+      return el('div', 'card', top, open && el('div', 'mute gap', c.oil.state === 'none' ? 'ยังไม่มีข้อมูลถ่ายครั้งล่าสุด กดบันทึกย้อนหลังได้' : 'ถ่ายล่าสุด ' + [c.oilOdo > 0 && m2(c.oilOdo) + ' กม.', c.oilDate && day(c.oilDate)].filter(Boolean).join(' · ')), open && el('div', 'mute', c.broken ? 'ไมล์เสีย นับทุก 3 เดือน' : 'ไมล์ล่าสุด ' + m2(c.odo)), open && el('div', 'gap', ...jobBtns(c.plate)));
+    }),
+    past.length > 0 && el('h2', '', 'ประวัติยางและน้ำมันเครื่องล่าสุด'), ...past, fin.length > 0 && el('h2', '', 'ซ่อมเสร็จแล้ว'), ...fin.map(fixCard)];
+}
+
 (async () => {
   try {
     await liff.init({ liffId: LIFF_ID });
@@ -560,7 +758,7 @@ function pay() {
     tab = new URLSearchParams(location.search).get('tab') || ''; // ปุ่มในเมนู LINE เปิดตรงหน้า เช่น ?tab=leave
     const kind = new URLSearchParams(location.search).get('kind'); if (['leave', 'clear', 'fuel'].includes(kind)) logTab = kind;
     st = await api({ action: 'state' }); if ((!st.work || st.admin) && WORK_LOGS.includes(logTab)) logTab = 'adv'; say(''); draw();
-    if (st.admin && st.work) loadWork();
+    if (st.work && !st.partner && !work) loadWork();
   } catch (e) { say('เปิดระบบไม่สำเร็จ: ' + e.message, true); }
 })();
 </script>
