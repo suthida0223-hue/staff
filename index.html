@@ -128,7 +128,7 @@ function draw() {
   const v = $('view'); v.textContent = '';
   if (st.needRegister) { $('nav').hidden = true; v.append(register()); return; }
   $('who').textContent = st.name + (st.admin ? ' · ผู้ดูแล' : st.approver ? ' · ผู้อนุมัติลา' : '');
-  const tabs = menu(), hidden = st.work && !st.admin ? (st.partner ? [] : ['clear', 'fuel']) : [];
+  const tabs = menu(), hidden = st.admin ? (st.adv ? ['adv', 'leave', 'log'] : []) : st.work && !st.partner ? ['clear', 'fuel'] : [];
   if (!tabs[tab] && !hidden.includes(tab)) tab = Object.keys(tabs)[0];
   bar();
   if (st.partner && !st.work) { v.append(el('div', 'card', 'ยังไม่เปิดใช้ระบบเคลียร์เงิน กรุณาแจ้งออฟฟิศ')); return; }
@@ -161,7 +161,7 @@ function picker(list, get, set) {
   box.show(); return box;
 }
 function done() {
-  return [el('div', 'card done', icon('check'), el('div', 'mid', sent.title), el('div', 'strong', sent.line), el('div', 'mute', 'รออนุมัติ ผลจะแจ้งทาง LINE นี้')),
+  return [el('div', 'card done', icon('check'), el('div', 'mid', sent.title), el('div', 'strong', sent.line), el('div', 'mute', st.admin ? 'บันทึกและอนุมัติแล้ว' : 'รออนุมัติ ผลจะแจ้งทาง LINE นี้')),
     btn('ดูประวัติ', 'main', () => { logTab = sent.kind; go('log'); })];
 }
 function field(name, text, input) { const l = el('label', '', text); l.htmlFor = input.id = 'f_' + name; return [l, input]; }
@@ -263,18 +263,23 @@ function leave() {
   return [el('h1', '', 'ขอลางาน'), el('div', 'card', el('div', 'strong', 'ประเภทการลา'), types, hint, partWrap, ...field('from', 'วันที่ลา', from), toWrap, ...field('reason', 'เหตุผล', reason), b)];
 }
 function segs() {
-  const list = [['adv', 'เบิกเงิน'], ['leave', 'ลางาน']].concat(st.work ? [['clear', 'เคลียร์เงิน'], ['fuel', 'น้ำมัน']] : []);
-  return el('div', 'seg' + (st.work ? ' many' : ''), ...list.map(([k, t]) => { const b = btn(t, '', () => { logTab = k; say(''); draw(); }); b.setAttribute('aria-pressed', String(k === logTab)); return b; }));
+  const more = st.work && !st.admin;
+  const list = [['adv', 'เบิกเงิน'], ['leave', 'ลางาน']].concat(more ? [['clear', 'เคลียร์เงิน'], ['fuel', 'น้ำมัน']] : []);
+  return el('div', 'seg' + (more ? ' many' : ''), ...list.map(([k, t]) => { const b = btn(t, '', () => { logTab = k; say(''); draw(); }); b.setAttribute('aria-pressed', String(k === logTab)); return b; }));
 }
 function log() {
   if (st.partner) logTab = 'clear';
+  if (st.admin && WORK_LOGS.includes(logTab)) logTab = 'adv';
   if (WORK_LOGS.includes(logTab)) return [el('h1', '', 'ประวัติของฉัน'), !st.partner && segs(), ...workLog()];
   const isAdv = logTab === 'adv', list = isAdv ? st.advances : st.leaves;
   return [el('h1', '', 'ประวัติของฉัน'), segs(), !isAdv && st.deductYear > 0 && el('div', 'warn gap', 'ปีนี้หักค่าจ้างรวม ' + st.deductYear + ' วัน'),
     ...(list.length ? list.map(item) : [el('div', 'mute', 'ยังไม่มีรายการ')])];
 }
 // ===== หน้าผู้ดูแล =====
-function todo() { return st.approver ? [...pend('อนุมัติลา'), el('h2', '', 'ปฏิทินลา'), ...cal()] : pend('รออนุมัติ'); }
+function todo() { return st.approver ? [...pend('อนุมัติลา'), el('h2', '', 'ปฏิทินลา'), ...cal()] : [...pend('รออนุมัติ'), ...(st.adv ? mySelf() : [])]; }
+function mySelf() {
+  return [el('h2', '', 'ของฉัน'), el('div', 'two', iconBtn('cash', 'ขอเบิกเงิน', () => go('adv')), iconBtn('cal', 'ขอลางาน', () => go('leave'))), btn('ประวัติของฉัน', '', () => { logTab = 'adv'; go('log'); })];
+}
 function pend(title) {
   if (!st.pending.length) return [el('h2', '', title), el('div', 'card', 'ไม่มีคำขอค้าง')];
   return [el('h2', '', title), ...st.pending.map(x => {
@@ -554,7 +559,7 @@ function pay() {
     if (!liff.isLoggedIn()) return liff.login({ redirectUri: location.href });
     tab = new URLSearchParams(location.search).get('tab') || ''; // ปุ่มในเมนู LINE เปิดตรงหน้า เช่น ?tab=leave
     const kind = new URLSearchParams(location.search).get('kind'); if (['leave', 'clear', 'fuel'].includes(kind)) logTab = kind;
-    st = await api({ action: 'state' }); if (!st.work && WORK_LOGS.includes(logTab)) logTab = 'adv'; say(''); draw();
+    st = await api({ action: 'state' }); if ((!st.work || st.admin) && WORK_LOGS.includes(logTab)) logTab = 'adv'; say(''); draw();
     if (st.admin && st.work) loadWork();
   } catch (e) { say('เปิดระบบไม่สำเร็จ: ' + e.message, true); }
 })();
