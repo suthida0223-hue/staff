@@ -47,7 +47,7 @@ h1{font-size:22px;font-weight:700;line-height:1.4;margin:2px 0 12px}
 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:#d5dee6;margin-bottom:12px}.seg button{border:0;background:none;min-height:46px}.seg button[aria-pressed=true]{background:#fff}
 .done{text-align:center;padding:28px 20px}.done svg{width:68px;height:68px;padding:15px;border-radius:50%;background:#dff0d3;fill:none;stroke:#234a08;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 nav button[aria-current=page]{color:var(--navy);box-shadow:inset 0 3px var(--gold);border-radius:0}
-.pick.multi{grid-template-columns:repeat(2,minmax(0,1fr))}.seg.many{grid-template-columns:repeat(4,minmax(0,1fr))}.seg.many button{font-size:14px;padding:4px 2px}
+.pick.multi{grid-template-columns:repeat(2,minmax(0,1fr))}.seg.three{grid-template-columns:repeat(3,minmax(0,1fr))}.seg.many{grid-template-columns:repeat(4,minmax(0,1fr))}.seg.many button{font-size:14px;padding:4px 2px}
 .cost{display:grid;grid-template-columns:minmax(0,1fr) 140px;align-items:center;gap:8px;margin-bottom:8px}.cost input{text-align:right;font-weight:700}
 .cam{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px}.cam svg,.act svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.cam.has{background:#dff0d3;border-color:#2f6410;color:#234a08}
 .pics{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.act{display:flex;align-items:center;justify-content:center;gap:8px}
@@ -141,10 +141,19 @@ function draw() {
   if (!work && (WORK_TABS.includes(tab) || (tab === 'log' && WORK_LOGS.includes(logTab)))) { v.append(el('div', 'card', 'กำลังโหลด...')); loadWork(); return; }
   v.append(...({ home, adv, leave, log, todo, cal, docs, clear, fuel, check, pay, care, cars }[tab])().filter(Boolean));
 }
+// คนที่วงเงินเป็น 0 ไม่ต้องเห็นเมนูเบิกเงิน และคนที่ไม่มีรถผูกกับชื่อ ไม่ต้องเห็นเติมน้ำมันกับดูแลรถ
+const noAdv = () => !st.admin && !!st.adv && st.adv.limit === 0 && !st.advances.length;
+function hasCar() {
+  let c = null; try { c = localStorage.getItem('nrc_car'); } catch (e) {}
+  if (!work || !work.cars) return c !== st.name + ':0';
+  try { localStorage.setItem('nrc_car', st.name + ':' + (work.cars.length ? 1 : 0)); } catch (e) {}
+  return work.cars.length > 0;
+}
 function menu() {
   if (st.partner) return { clear: ['เคลียร์เงิน', 'bill'], log: TABS.log };
   if (st.admin) return st.work ? { todo: ADMIN.todo, check: ['ตรวจเงิน', 'bill'], pay: ['โอนเงิน', 'cash'], cal: ['ปฏิทิน', 'cal'], cars: ['รถ', 'truck'] } : ADMIN;
-  return st.approver ? Object.assign({}, TABS, { todo: ['อนุมัติลา', 'check'] }) : TABS;
+  const mine = Object.assign({}, TABS); if (noAdv()) delete mine.adv;
+  return st.approver ? Object.assign(mine, { todo: ['อนุมัติลา', 'check'] }) : mine;
 }
 function bar() {
   const tabs = menu(), nav = $('nav'); nav.hidden = false; nav.textContent = '';
@@ -209,9 +218,9 @@ function docItem(d) {
 }
 function home() {
   const recent = st.advances.concat(st.leaves).filter(x => x.status === 'รอดำเนินการ' && x.can);
-  return [el('h1', '', 'ข้อมูลของฉัน'), money(), el('div', 'two', quota('ลากิจ', 'ลากิจเหลือ'), quota('พักร้อน', 'พักร้อนเหลือ')),
-    el('div', 'two', btn('ขอเบิกเงิน', 'main', () => go('adv')), btn('ขอลางาน', '', () => go('leave'))),
-    st.work && el('div', 'two', iconBtn('bill', 'เคลียร์เงิน', () => go('clear')), iconBtn('fuel', 'เติมน้ำมัน', () => go('fuel'))), st.work && iconBtn('truck', 'ดูแลรถ แจ้งซ่อม', () => go('care')), ...oilHome(),
+  return [el('h1', '', 'ข้อมูลของฉัน'), !noAdv() && money(), el('div', 'two', quota('ลากิจ', 'ลากิจเหลือ'), quota('พักร้อน', 'พักร้อนเหลือ')),
+    noAdv() ? btn('ขอลางาน', 'main', () => go('leave')) : el('div', 'two', btn('ขอเบิกเงิน', 'main', () => go('adv')), btn('ขอลางาน', '', () => go('leave'))),
+    st.work && (hasCar() ? el('div', 'two' + (noAdv() ? ' gap' : ''), iconBtn('bill', 'เคลียร์เงิน', () => go('clear')), iconBtn('fuel', 'เติมน้ำมัน', () => go('fuel'))) : el('div', noAdv() ? 'gap' : '', iconBtn('bill', 'เคลียร์เงิน', () => go('clear')))), st.work && hasCar() && iconBtn('truck', 'ดูแลรถ แจ้งซ่อม', () => go('care')), ...oilHome(),
     st.docs.length && el('h2', '', 'เอกสารใกล้หมดอายุ'), ...st.docs.map(docItem),
     st.news.length && el('h2', '', 'ประกาศ'), ...st.news.map(n => { const b = el('div', '', n.body); b.style.whiteSpace = 'pre-line'; return el('div', 'card', el('div', 'strong', n.title), b, el('div', 'mute', day(n.date))); }),
     recent.length && el('h2', '', 'รออนุมัติ'), ...recent.map(item)];
@@ -270,11 +279,11 @@ function leave() {
 }
 function segs() {
   const more = st.work && !st.admin;
-  const list = [['adv', 'เบิกเงิน'], ['leave', 'ลางาน']].concat(more ? [['clear', 'เคลียร์เงิน'], ['fuel', 'น้ำมัน']] : []);
-  return el('div', 'seg' + (more ? ' many' : ''), ...list.map(([k, t]) => { const b = btn(t, '', () => { logTab = k; say(''); draw(); }); b.setAttribute('aria-pressed', String(k === logTab)); return b; }));
+  const list = (noAdv() ? [] : [['adv', 'เบิกเงิน']]).concat([['leave', 'ลางาน']], more ? [['clear', 'เคลียร์เงิน']] : [], more && hasCar() ? [['fuel', 'น้ำมัน']] : []);
+  return el('div', 'seg' + (list.length > 3 ? ' many' : list.length === 3 ? ' three' : ''), ...list.map(([k, t]) => { const b = btn(t, '', () => { logTab = k; say(''); draw(); }); b.setAttribute('aria-pressed', String(k === logTab)); return b; }));
 }
 function log() {
-  if (st.partner) logTab = 'clear';
+  if (st.partner) logTab = 'clear'; if (noAdv() && logTab === 'adv') logTab = 'leave';
   if (st.admin && WORK_LOGS.includes(logTab)) logTab = 'adv';
   if (WORK_LOGS.includes(logTab)) return [el('h1', '', 'ประวัติของฉัน'), !st.partner && segs(), ...workLog()];
   const isAdv = logTab === 'adv', list = isAdv ? st.advances : st.leaves;
