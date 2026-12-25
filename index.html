@@ -339,10 +339,32 @@ function shrink(file) {
       const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
       c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
       const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.75));
+      URL.revokeObjectURL(u); const data = c.toDataURL('image/jpeg', 0.75); readSlip(g, c.width, c.height).then(slip => ok({ data, slip }));
     };
     im.src = u;
   });
+}
+// อ่านเลขที่รายการจาก QR ตรวจสอบสลิปของธนาคาร อ่านไม่ได้ก็ส่งรูปต่อได้ตามปกติ
+let qrLib = null;
+function loadQr() {
+  return qrLib = qrLib || new Promise(ok => {
+    const s = el('script'); s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'; s.crossOrigin = 'anonymous';
+    s.integrity = 'sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx'; s.onload = () => ok(window.jsQR || null); s.onerror = () => { qrLib = null; ok(null); };
+    setTimeout(() => ok(window.jsQR || null), 6000); document.head.append(s);
+  });
+}
+function slipNo(t) {
+  const tlv = s => { const o = {}; for (let i = 0; i + 4 <= s.length;) { const n = +s.slice(i + 2, i + 4); if (!(n >= 0)) break; o[s.slice(i, i + 2)] = s.slice(i + 4, i + 4 + n); i += 4 + n; } return o; };
+  const a = tlv(tlv(t || '')['00'] || ''); return a['00'] === '000001' && a['01'] && a['02'] ? a['01'] + '-' + a['02'] : '';
+}
+async function readSlip(g, w, h) {
+  try {
+    const f = await loadQr(); if (!f) return '';
+    for (const [x, y, a, b] of [[0, 0, w, h], [w >> 1, h >> 1, w - (w >> 1), h - (h >> 1)], [0, h >> 1, w >> 1, h - (h >> 1)]]) {
+      const r = f(g.getImageData(x, y, a, b).data, a, b), n = r && slipNo(r.data); if (n) return n;
+    }
+  } catch (e) {}
+  return '';
 }
 let upping = 0;
 function camera(list, label, save) {
@@ -355,7 +377,8 @@ function camera(list, label, save) {
     try {
       for (let i = 0; i < files.length; i++) {
         t.textContent = 'กำลังส่งรูป ' + (i + 1) + '/' + files.length;
-        const data = await shrink(files[i]), r = await api({ action: 'photo', data });
+        const { data, slip } = await shrink(files[i]), r = await api({ action: 'photo', data, slip });
+        if (r.dup && r.dup.length && !await ask('ใบเสร็จนี้อาจซ้ำ', r.dup.map(x => x.replace(/^รูป 1 /, '')).join('\n') + '\n\nถ้าใช้ซ้ำโดยตั้งใจ ให้เขียนเหตุผลในหมายเหตุ', 'ใช้รูปนี้')) continue;
         list.push(r.token); thumbs[r.token] = data; save();
       }
       say('');
@@ -505,12 +528,12 @@ function check() {
     if (!open) return el('div', 'card', top, c.self && el('span', 'tag wait', 'คนขับสำรองเงินตัวเอง'));
     const why = input('text', { maxLength: 200, placeholder: 'เช่น รูปตู้ที่ 2 ไม่ชัด' });
     return el('div', 'card', top, c.self && el('span', 'tag wait', 'คนขับสำรองเงินตัวเอง'), c.note && el('div', 'mute', 'หมายเหตุ: ' + c.note),
-      ...c.boxes.map(b => el('div', 'gap', lines(b), b.ot && el('div', 'warn', 'ค่าล่วงเวลาสูงกว่าปกติ'), photoBtns(b.photos), b.n !== 'รวมเที่ยว' && el('div', 'gap', boxPick(c.jobs, () => pk[b.n] || '', v => { pk[b.n] = v; })))),
+      ...c.boxes.map(b => el('div', 'gap', lines(b), b.ot && el('div', 'warn', 'ค่าล่วงเวลาสูงกว่าปกติ'), (b.dup || []).length > 0 && el('div', 'note bad', ...b.dup.map(x => el('div', '', '⚠ ' + x))), photoBtns(b.photos), b.n !== 'รวมเที่ยว' && el('div', 'gap', boxPick(c.jobs, () => pk[b.n] || '', v => { pk[b.n] = v; })))),
       backNo === c.no ? el('div', 'gap', ...field('why', 'ให้คนขับแก้อะไร', why), el('div', 'two gap', btn('ไม่ส่งกลับ', '', () => { backNo = ''; redraw(); }), btn('ส่งกลับ', 'red', () => { if (!why.value.trim()) return say('กรุณาเขียนว่าให้แก้อะไร', true); run({ action: 'clearBack', no: c.no, note: why.value }, 'ส่งกลับให้ ' + c.name + ' แล้ว'); })))
         : el('div', 'two gap', btn('ส่งกลับให้แก้', 'red', () => { backNo = c.no; redraw(); $('f_why').focus(); }), btn('ตรวจผ่าน', 'main', async () => {
           const got = Object.values(pk).filter(Boolean), dup = got.length !== new Set(got).size, used = c.jobs.filter(j => j.used && got.includes(j.box)).map(j => j.box);
           if (dup) return say('เลือกเบอร์ตู้ซ้ำกัน', true);
-          if (await ask('ตรวจผ่าน ' + m2(c.total) + ' บาท?', c.name + (used.length ? '\n\nตู้ที่เคยเคลียร์แล้ว: ' + used.join(', ') : ''), 'ตรวจผ่าน')) run({ action: 'clearCheck', no: c.no, total: c.total, boxes: pk }, 'ตรวจผ่านแล้ว ไปโอนได้ที่หน้าโอนเงิน');
+          if (await ask('ตรวจผ่าน ' + m2(c.total) + ' บาท?', c.name + (c.boxes.some(b => (b.dup || []).length) ? '\n\n⚠ มีใบเสร็จที่อาจซ้ำ ตรวจแล้วใช่ไหม' : '') + (used.length ? '\n\nตู้ที่เคยเคลียร์แล้ว: ' + used.join(', ') : ''), 'ตรวจผ่าน')) run({ action: 'clearCheck', no: c.no, total: c.total, boxes: pk }, 'ตรวจผ่านแล้ว ไปโอนได้ที่หน้าโอนเงิน');
         })));
   });
   return [el('h1', '', 'ตรวจเคลียร์เงิน'), ...(cards.length ? cards : [el('div', 'card', 'ไม่มีรายการรอตรวจ')]),
